@@ -1,3 +1,213 @@
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap");
+@import "tailwindcss";
 
+@theme {
+    --color-yellow: #e7d393;
+    --color-white-100: #efefef;
+    --font-sans: "Exo 2", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Exo 2", serif;
+    --font-serif: "DM Serif Text", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --color-thread: #e3301f;
+}
 
+html,
+body {
+    width: 100%;
+    background-color: black;
+    color: #EFECE4;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+@utility flex-center {
+    @apply flex justify-center items-center;
+}
+
+@utility col-center {
+    @apply flex flex-col justify-center items-center;
+}
+
+@utility abs-center {
+    @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2;
+}
+
+@utility text-gradient {
+    background: linear-gradient(to bottom, #ffffff, #898989);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@utility radial-gradient {
+    background: radial-gradient(
+        circle at center,
+        #434343 0%,
+        #000 50%,
+        transparent 100%
+    );
+}
+
+@layer components {
+    main {
+        @apply w-full overflow-x-hidden;
+    }
+
+   nav {
+        @apply fixed top-0 left-0 z-50 w-full h-fit text-white-100;
+
+        div {
+            @apply flex flex-row items-center justify-between w-full;
+            padding-block: clamp(0.5rem, 1vw, 0.85rem);
+            padding-inline: clamp(1.25rem, 3vw, 3rem);
+            gap: clamp(0.75rem, 2vw, 2rem);
+        }
+
+        p {
+            @apply font-sans font-bold leading-none shrink-0;
+            font-size: clamp(1.125rem, 1.5vw, 1.75rem);
+        }
+
+        ul {
+            @apply flex items-center flex-nowrap leading-none;
+            gap: clamp(0.75rem, 3vw, 3rem);
+        }
+
+        a {
+            @apply cursor-pointer whitespace-nowrap font-mono uppercase tracking-[0.12em] leading-none;
+            font-size: clamp(9px, 0.55vw + 4px, 12px);
+        }
+    }
+
+    /* hero */
+    #hero {
+        @apply relative z-10 flex min-h-dvh w-full flex-col justify-between;
+        padding-top: clamp(2.25rem, 3.5vw, 3.5rem);
+
+        .hero-bg-threads {
+            @apply pointer-events-none absolute inset-0 z-0 overflow-hidden;
+        }
+
+        .hero-stage {
+            @apply relative z-10 my-auto w-full;
+            padding-left: clamp(1rem, 2.5vw, 2.75rem);
+            padding-right: clamp(1rem, 2.5vw, 2.75rem);
+        }
+
+        .hero-svg {
+            @apply block h-auto overflow-visible;
+            width: clamp(20rem, min(94vw, 132dvh), 96rem);
+        }
+
+        .hero-text-layer {
+            opacity: 0;
+            animation: heroTextReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+        }
+
+        .hero-thread {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: drawHeroThread 3.8s cubic-bezier(0.35, 0, 0.25, 1) 0.75s forwards;
+        }
+
+        .hero-thread-dot {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .hero-thread-dot-start {
+            animation: threadDotPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+        }
+
+        .hero-thread-dot-end {
+            animation: threadDotPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 4.4s forwards;
+        }
+
+        .hero-foot {
+            @apply relative z-10 flex items-end justify-between gap-6;
+            @apply max-sm:flex-col max-sm:items-start max-sm:gap-4;
+            padding-top: clamp(0.5rem, 1vw, 1rem);
+            padding-bottom: clamp(1rem, 2vw, 1.75rem);
+            padding-left: clamp(1rem, 2.5vw, 2.75rem);
+            padding-right: clamp(1rem, 2.5vw, 2.75rem);
+
+            .intro {
+                @apply max-w-[54ch] text-balance font-mono leading-[1.5] text-white-100;
+                font-size: clamp(12px, 0.9vw + 5px, 18px);
+            }
+
+            .scroll-cue {
+                @apply flex items-center whitespace-nowrap font-mono uppercase tracking-[0.12em] text-white-100 shrink-0;
+                font-size: clamp(8.5px, 0.35vw + 4.5px, 10px);
+                gap: 0.9em;
+
+                span {
+                    @apply inline-block text-thread;
+                    font-size: 1.4em;
+                    animation: scrollArrowHover 1.6s ease-in-out infinite;
+                }
+            }
+        }
+    
+    }
+}
+@keyframes scrollArrowHover {
+    0%, 100% {
+        transform: translateY(-2px);
+    }
+    50% {
+        transform: translateY(2px);
+    }
+}
+
+@keyframes heroTextReveal {
+    from {
+        opacity: 0;
+        filter: blur(18px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0px);
+    }
+}
+
+@keyframes drawHeroThread {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes threadDotPop {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hero .hero-text-layer {
+        opacity: 1;
+        filter: none;
+        animation: none;
+    }
+
+    #hero .hero-thread {
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+
+    #hero .hero-thread-dot {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+}

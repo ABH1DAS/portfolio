@@ -139,11 +139,19 @@ export default function Idea() {
   const sectionRef = useRef(null)
   const bulbBoxRef = useRef(null)
   const pathRef = useRef(null)
+  const glowPathRef = useRef(null)
+  const glowGroupRef = useRef(null)
+  const glowMaskCircleRef = useRef(null)
+  const tipRef = useRef(null)
 
   useEffect(() => {
     const ideaEl = sectionRef.current
     const bulbBoxEl = bulbBoxRef.current
     const pathEl = pathRef.current
+    const glowEl = glowPathRef.current
+    const glowGroupEl = glowGroupRef.current
+    const glowMaskCircleEl = glowMaskCircleRef.current
+    const tipEl = tipRef.current
     const svgEl = pathEl?.ownerSVGElement
     if (!ideaEl || !bulbBoxEl || !pathEl || !svgEl) return
 
@@ -165,13 +173,15 @@ export default function Idea() {
         svgEl.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`)
         svgEl.setAttribute('preserveAspectRatio', 'none')
         pathEl.setAttribute('stroke-width', '2')
+        if (glowEl) glowEl.setAttribute('stroke-width', '4')
 
+        let activePath = IDEA_PATH
         if (isDesktop) {
           const { d, s, bulbOff, ideaLeft, buildRight, shipLeft } = scaleDesktopIdeaPath(
             rect.width,
             rect.height
           )
-          pathEl.setAttribute('d', d)
+          activePath = d
           ideaEl.style.setProperty('--idea-left', `${ideaLeft.toFixed(1)}px`)
           ideaEl.style.setProperty('--build-right', `${buildRight.toFixed(1)}px`)
           ideaEl.style.setProperty('--ship-left', `${shipLeft.toFixed(1)}px`)
@@ -187,16 +197,18 @@ export default function Idea() {
             rect.height,
             true
           )
-          pathEl.setAttribute('d', d)
+          activePath = d
           toOrig = (p) => ({ x: (p.x - xOff) / s, y: (p.y - by) / s })
         } else {
           const bulbRect = bulbBoxEl.getBoundingClientRect()
           const bx = bulbRect.left - rect.left
           const by = bulbRect.top - rect.top
           const { d, s, bulbOff } = scaleMobileIdeaPath(31, bx, by, bulbRect.width)
-          pathEl.setAttribute('d', d)
+          activePath = d
           toOrig = (p) => ({ x: (p.x - bulbOff) / s, y: (p.y - by) / s })
         }
+        pathEl.setAttribute('d', activePath)
+        if (glowEl) glowEl.setAttribute('d', activePath)
       }
 
       totalLength = pathEl.getTotalLength()
@@ -215,11 +227,12 @@ export default function Idea() {
 
       if (isReduced) {
         gsap.set(pathEl, { strokeDasharray: 'none', strokeDashoffset: 0, opacity: 1 })
+        if (glowGroupEl) glowGroupEl.style.opacity = '0'
+        if (tipEl) tipEl.style.opacity = '0'
       } else {
+        const offset = Math.max(0, totalLength * (1 - anim.progress))
         pathEl.style.strokeDasharray = String(totalLength)
-        pathEl.style.strokeDashoffset = String(
-          Math.max(0, totalLength * (1 - anim.progress))
-        )
+        pathEl.style.strokeDashoffset = String(offset)
       }
     }
 
@@ -316,8 +329,37 @@ export default function Idea() {
 
       const syncReveals = () => {
         const drawnLen = Math.max(0, totalLength * anim.progress)
-        pathEl.style.strokeDashoffset = String(Math.max(0, totalLength - drawnLen))
-        pathEl.style.opacity = drawnLen > 0.5 ? '1' : '0'
+        const offset = Math.max(0, totalLength - drawnLen)
+        const visibleOpacity = drawnLen > 0.5 ? '1' : '0'
+        const hasTip = drawnLen > 0.5 && totalLength > 0
+        const tipPt = hasTip ? pathEl.getPointAtLength(Math.min(totalLength, drawnLen)) : null
+        pathEl.style.strokeDashoffset = String(offset)
+        pathEl.style.opacity = visibleOpacity
+
+        if (glowEl && glowGroupEl) {
+          if (tipPt) {
+            const trailStart = Math.max(0, drawnLen - 150)
+            const glowLen = drawnLen - trailStart
+            glowEl.style.strokeDasharray = `${glowLen.toFixed(2)} ${(totalLength + 200).toFixed(2)}`
+            glowEl.style.strokeDashoffset = `${(-trailStart).toFixed(2)}`
+            glowMaskCircleEl?.setAttribute(
+              'transform',
+              `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`
+            )
+            glowGroupEl.style.opacity = '1'
+          } else {
+            glowGroupEl.style.opacity = '0'
+          }
+        }
+
+        if (tipEl) {
+          if (tipPt) {
+            tipEl.setAttribute('transform', `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`)
+            tipEl.style.opacity = '1'
+          } else {
+            tipEl.style.opacity = '0'
+          }
+        }
 
         const checks = [
           ['idea', sIdea, Math.max(0, sIdea - 60), stageTls.idea],
@@ -422,6 +464,41 @@ export default function Idea() {
           className="pointer-events-none absolute inset-0 size-full overflow-visible"
           aria-hidden="true"
         >
+          <defs>
+            <radialGradient id="idea-tip-glow">
+              <stop offset="0%" stopColor="#FF2A2F" stopOpacity="0.75" />
+              <stop offset="50%" stopColor="#FF1D22" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FF1D22" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="idea-tail-fade">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="35%" stopColor="white" stopOpacity="0.55" />
+              <stop offset="70%" stopColor="white" stopOpacity="0.15" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </radialGradient>
+            <mask
+              id="idea-tail-mask"
+              maskUnits="userSpaceOnUse"
+              x="-500"
+              y="-500"
+              width="6000"
+              height="6000"
+            >
+              <circle ref={glowMaskCircleRef} r="125" fill="url(#idea-tail-fade)" />
+            </mask>
+          </defs>
+          <g ref={glowGroupRef} mask="url(#idea-tail-mask)" style={{ opacity: 0 }}>
+            <path
+              ref={glowPathRef}
+              d={IDEA_PATH}
+              stroke="#FF3B3F"
+              strokeOpacity="0.75"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ filter: 'drop-shadow(0 0 7px rgba(255, 29, 34, 0.9))' }}
+            />
+          </g>
           <path
             ref={pathRef}
             d={IDEA_PATH}
@@ -430,6 +507,17 @@ export default function Idea() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <g ref={tipRef} style={{ opacity: 0 }}>
+            <circle r="18" fill="url(#idea-tip-glow)" />
+            <circle
+              r="8"
+              fill="none"
+              stroke="#FF1D22"
+              strokeOpacity="0.55"
+              strokeWidth="1.5"
+            />
+            <circle r="4" fill="#FF3B3F" />
+          </g>
         </svg>
 
         {/* Lightbulb spatial anchor box + IDEA / BUILD / SHIP stage callouts */}

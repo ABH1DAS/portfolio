@@ -104,6 +104,10 @@ const buildResponsivePath = ({
 export const ScrollThread = () => {
   const wrapperRef = useRef(null);
   const pathRef = useRef(null);
+  const glowPathRef = useRef(null);
+  const glowGroupRef = useRef(null);
+  const glowMaskCircleRef = useRef(null);
+  const tipRef = useRef(null);
   const [pathData, setPathData] = useState('');
 
   useEffect(() => {
@@ -251,6 +255,10 @@ export const ScrollThread = () => {
 
   useEffect(() => {
     const pathEl = pathRef.current;
+    const glowEl = glowPathRef.current;
+    const glowGroupEl = glowGroupRef.current;
+    const glowMaskCircleEl = glowMaskCircleRef.current;
+    const tipEl = tipRef.current;
     const heroEl = document.getElementById('hero');
     const capEl = document.getElementById('capabilities');
     if (!pathEl || !heroEl || !capEl || !pathData) return;
@@ -261,8 +269,44 @@ export const ScrollThread = () => {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const emitDraw = () => {
         const dashOffset = Number(gsap.getProperty(pathEl, 'strokeDashoffset'));
-        const drawnLen = Math.max(0, totalLength - (Number.isFinite(dashOffset) ? dashOffset : totalLength));
-        pathEl.style.opacity = drawnLen > 0.5 ? '1' : '0';
+        const offsetVal = Number.isFinite(dashOffset) ? dashOffset : totalLength;
+        const drawnLen = Math.max(0, totalLength - offsetVal);
+        const visibleOpacity = drawnLen > 0.5 ? '1' : '0';
+        const edgeFade = Math.min(
+          1,
+          Math.max(0, (drawnLen - 0.5) / 14),
+          Math.max(0, (totalLength - 1 - drawnLen) / 28)
+        );
+        const tipPt =
+          edgeFade > 0.01 ? pathEl.getPointAtLength(Math.min(totalLength, drawnLen)) : null;
+
+        pathEl.style.opacity = visibleOpacity;
+
+        if (glowEl && glowGroupEl) {
+          if (tipPt) {
+            const trailStart = Math.max(0, drawnLen - 150);
+            const glowLen = drawnLen - trailStart;
+            glowEl.style.strokeDasharray = `${glowLen.toFixed(2)} ${(totalLength + 200).toFixed(2)}`;
+            glowEl.style.strokeDashoffset = `${(-trailStart).toFixed(2)}`;
+            glowMaskCircleEl?.setAttribute(
+              'transform',
+              `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`
+            );
+            glowGroupEl.style.opacity = edgeFade.toFixed(3);
+          } else {
+            glowGroupEl.style.opacity = '0';
+          }
+        }
+
+        if (tipEl) {
+          if (tipPt) {
+            tipEl.setAttribute('transform', `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`);
+            tipEl.style.opacity = edgeFade.toFixed(3);
+          } else {
+            tipEl.style.opacity = '0';
+          }
+        }
+
         window.dispatchEvent(
           new CustomEvent('scrollthread:draw', {
             detail: { pathEl, pathData, drawnLen, totalLength },
@@ -275,6 +319,12 @@ export const ScrollThread = () => {
         strokeDashoffset: totalLength,
         opacity: 0,
       });
+      if (glowGroupEl) {
+        glowGroupEl.style.opacity = '0';
+      }
+      if (tipEl) {
+        tipEl.style.opacity = '0';
+      }
 
       const tween = gsap.to(pathEl, {
         strokeDashoffset: 0,
@@ -314,6 +364,8 @@ export const ScrollThread = () => {
         );
       };
       gsap.set(pathEl, { strokeDasharray: 'none', strokeDashoffset: 0, opacity: 1 });
+      if (glowGroupEl) glowGroupEl.style.opacity = '0';
+      if (tipEl) tipEl.style.opacity = '0';
       heroEl.classList.add('thread-continued');
       emitFull();
       window.addEventListener('scrollthread:request-draw', emitFull);
@@ -336,8 +388,48 @@ export const ScrollThread = () => {
         <svg
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          shapeRendering="geometricPrecision"
           className="absolute inset-0 size-full overflow-visible"
         >
+          <defs>
+            <radialGradient id="scrollthread-tip-glow">
+              <stop offset="0%" stopColor="#FF1D22" stopOpacity="0.6" />
+              <stop offset="50%" stopColor="#FF1D22" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#FF1D22" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="scrollthread-tail-fade">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="35%" stopColor="white" stopOpacity="0.55" />
+              <stop offset="70%" stopColor="white" stopOpacity="0.15" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </radialGradient>
+            <mask
+              id="scrollthread-tail-mask"
+              maskUnits="userSpaceOnUse"
+              x="-500"
+              y="-500"
+              width="6000"
+              height="8000"
+            >
+              <circle
+                ref={glowMaskCircleRef}
+                r="125"
+                fill="url(#scrollthread-tail-fade)"
+              />
+            </mask>
+          </defs>
+          <g ref={glowGroupRef} mask="url(#scrollthread-tail-mask)" style={{ opacity: 0 }}>
+            <path
+              ref={glowPathRef}
+              d={pathData}
+              stroke="#FF3B3F"
+              strokeOpacity="0.7"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ filter: 'drop-shadow(0 0 6px rgba(255, 29, 34, 0.85))' }}
+            />
+          </g>
           <path
             ref={pathRef}
             d={pathData}
@@ -346,6 +438,17 @@ export const ScrollThread = () => {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <g ref={tipRef} style={{ opacity: 0 }}>
+            <circle r="16" fill="url(#scrollthread-tip-glow)" />
+            <circle
+              r="7.5"
+              fill="none"
+              stroke="#FF1D22"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+            />
+            <circle r="3.75" fill="#FF2A2F" />
+          </g>
         </svg>
       )}
     </div>

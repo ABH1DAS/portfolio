@@ -150,10 +150,14 @@ function TimelineRow({ timeline }) {
               >
                 <div className="relative flex w-full flex-col justify-between py-1.5 text-left min-[600px]:py-0 min-[600px]:pb-8 min-[880px]:pb-[max(26px,calc(28*var(--u)))]">
                   <span data-capability-copy className="block">
-                    <span className="block font-sans text-[20px] leading-[1.2] font-semibold tracking-[-0.025em] min-[600px]:text-[22px] min-[880px]:text-[max(1.125rem,calc(26*var(--u)))] min-[880px]:leading-[1.08]">
+                    <span
+                      data-capability-title
+                      className="block font-sans text-[20px] leading-[1.2] font-semibold tracking-[-0.025em] min-[600px]:text-[22px] min-[880px]:text-[max(1.125rem,calc(26*var(--u)))] min-[880px]:leading-[1.08]"
+                    >
                       {item.title}
                     </span>
                     <span
+                      data-capability-desc
                       className="mt-1 block font-sans text-[15px] leading-[1.45] font-light tracking-[-0.02em] text-black/85 min-[600px]:mt-1.5 min-[880px]:mt-0 min-[880px]:text-[max(0.875rem,calc(var(--copy-size)*var(--u)))] min-[880px]:leading-[1.32] min-[880px]:text-black"
                       style={{ '--copy-size': item.smallCopy ? 18 : 19 }}
                     >
@@ -285,7 +289,7 @@ export default function Capabilities() {
           if (drawnLen >= threshold && !state.revealed) {
             state.revealed = true
             timeline.play()
-          } else if (drawnLen < threshold - 18 && state.revealed) {
+          } else if (drawnLen < Math.max(0, threshold - 48) && state.revealed) {
             state.revealed = false
             timeline.reverse()
           }
@@ -307,32 +311,63 @@ export default function Capabilities() {
       }
     }
 
-    // Desktop & Tablet (>= 600px): sweep row line horizontally and reveal items one by one left-to-right
+    // Desktop & Tablet (>= 600px): sweep row line horizontally and reveal headings then subheadings with blur
     mm.add('(min-width: 600px) and (prefers-reduced-motion: no-preference)', () => {
       const rows = Array.from(capEl.querySelectorAll('[data-capability-row]'))
       const entries = rows.map((rowEl) => {
         const labelEl = rowEl.querySelector('[data-capability-label]')
         const lineEl = rowEl.querySelector('[data-timeline-line]')
-        const copyEls = Array.from(rowEl.querySelectorAll('[data-capability-copy]'))
+        const titleEls = Array.from(rowEl.querySelectorAll('[data-capability-title]'))
+        const descEls = Array.from(rowEl.querySelectorAll('[data-capability-desc]'))
         const markerDots = Array.from(rowEl.querySelectorAll('[data-capability-marker] > span'))
 
-        gsap.set(labelEl, { opacity: 0 })
+        gsap.set(labelEl, { opacity: 0, filter: 'blur(12px)' })
         gsap.set(lineEl, { scaleX: 0, transformOrigin: 'left center' })
-        gsap.set(copyEls, { opacity: 0, x: -28 })
+        gsap.set(titleEls, { opacity: 0, x: -18, y: 12, filter: 'blur(14px)' })
+        gsap.set(descEls, { opacity: 0, x: -14, y: 12, filter: 'blur(14px)' })
         gsap.set(markerDots, { opacity: 0, scale: 0, transformOrigin: 'center center' })
 
         const tl = gsap.timeline({ paused: true })
-        tl.to(lineEl, { scaleX: 1, duration: 0.8, ease: 'power3.out' }, 0)
-          .to(labelEl, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 0)
+        tl.to(lineEl, { scaleX: 1, duration: 1.05, ease: 'power2.out' }, 0).to(
+          labelEl,
+          { opacity: 1, filter: 'blur(0px)', duration: 0.75, ease: 'power2.out' },
+          0
+        )
 
-        copyEls.forEach((copyEl, idx) => {
+        titleEls.forEach((titleEl, idx) => {
+          const descEl = descEls[idx]
           const itemDots = markerDots.slice(idx * 2, idx * 2 + 2)
-          const at = 0.1 + idx * 0.26
-          tl.to(copyEl, { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out' }, at).to(
+          const at = 0.1 + idx * 0.34
+          tl.to(
             itemDots,
             { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' },
-            at + 0.02
+            at
+          ).to(
+            titleEl,
+            {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              filter: 'blur(0px)',
+              duration: 0.85,
+              ease: 'power2.out',
+            },
+            at
           )
+          if (descEl) {
+            tl.to(
+              descEl,
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.9,
+                ease: 'power2.out',
+              },
+              at + 0.22
+            )
+          }
         })
 
         return { targetEl: lineEl, timeline: tl, state: { revealed: false } }
@@ -341,7 +376,7 @@ export default function Capabilities() {
       return attachScrollReveal(entries)
     })
 
-    // Mobile (< 600px): reveal each capability cleanly as the vertical thread reaches its marker
+    // Mobile (< 600px): reveal each capability heading then subheading cleanly as the vertical thread reaches its marker
     mm.add('(max-width: 599px) and (prefers-reduced-motion: no-preference)', () => {
       const rows = Array.from(capEl.querySelectorAll('[data-capability-row]'))
       const entries = []
@@ -349,31 +384,76 @@ export default function Capabilities() {
       rows.forEach((rowEl) => {
         const labelEl = rowEl.querySelector('[data-capability-label]')
         const items = Array.from(rowEl.querySelectorAll('[data-capability-item]'))
-        if (labelEl) gsap.set(labelEl, { opacity: 0 })
+        if (labelEl) gsap.set(labelEl, { opacity: 0, filter: 'blur(12px)' })
 
         items.forEach((itemEl, idx) => {
-          const copyEl = itemEl.querySelector('[data-capability-copy]')
+          const titleEl = itemEl.querySelector('[data-capability-title]')
+          const descEl = itemEl.querySelector('[data-capability-desc]')
           const markerEl = itemEl.querySelector('[data-capability-marker]')
           const itemDots = Array.from(itemEl.querySelectorAll('[data-capability-marker] > span'))
 
-          gsap.set(copyEl, { opacity: 0, x: -20 })
+          if (titleEl) gsap.set(titleEl, { opacity: 0, x: -14, y: 10, filter: 'blur(14px)' })
+          if (descEl) gsap.set(descEl, { opacity: 0, x: -10, y: 10, filter: 'blur(14px)' })
           gsap.set(itemDots, { opacity: 0, scale: 0, transformOrigin: 'center center' })
 
           const tl = gsap.timeline({ paused: true })
           if (idx === 0 && labelEl) {
-            tl.to(labelEl, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0)
+            tl.to(labelEl, { opacity: 1, filter: 'blur(0px)', duration: 0.7, ease: 'power2.out' }, 0)
           }
-          tl.to(copyEl, { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out' }, 0).to(
+          tl.to(
             itemDots,
             { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)' },
-            0.02
+            0
           )
+          if (titleEl) {
+            tl.to(
+              titleEl,
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.8,
+                ease: 'power2.out',
+              },
+              0
+            )
+          }
+          if (descEl) {
+            tl.to(
+              descEl,
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                filter: 'blur(0px)',
+                duration: 0.85,
+                ease: 'power2.out',
+              },
+              0.2
+            )
+          }
 
           entries.push({ targetEl: markerEl, timeline: tl, state: { revealed: false } })
         })
       })
 
       return attachScrollReveal(entries)
+    })
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(
+        capEl.querySelectorAll(
+          '[data-capability-label], [data-capability-title], [data-capability-desc], [data-capability-marker] > span'
+        ),
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          filter: 'blur(0px)',
+        }
+      )
     })
 
     return () => mm.revert()

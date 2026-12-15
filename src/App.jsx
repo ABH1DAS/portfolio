@@ -18,9 +18,9 @@ export default function App() {
       const smoother = ScrollSmoother.create({
         wrapper: '#smooth-wrapper',
         content: '#smooth-content',
-        smooth: 1.25,
+        smooth: 2.1,
         effects: false,
-        smoothTouch: 0.15,
+        smoothTouch: 0.35,
       });
 
       const handleAnchorClick = (event) => {

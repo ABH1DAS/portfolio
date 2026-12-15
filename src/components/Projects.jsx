@@ -858,14 +858,15 @@ export default function Projects() {
       let projStartLen = 0
 
       const handleDraw = (event) => {
-        const { pathEl, pathData, drawnLen, totalLength, ideaEndLen, projMeta } =
+        const { pathEl, pathData, drawnLen, totalLength, ideaEndLen, projEndLen, projMeta } =
           event.detail || {}
-        if (!pathEl || !projMeta || totalLength <= ideaEndLen) return
+        const segEnd = projEndLen || totalLength
+        if (!pathEl || !projMeta || segEnd <= ideaEndLen) return
 
         if (pathData !== cachedPathData) {
           cachedPathData = pathData
           projStartLen = ideaEndLen
-          const segSpan = totalLength - ideaEndLen
+          const segSpan = segEnd - ideaEndLen
 
           if (projMeta.isDesktop) {
             cardThresholds = [

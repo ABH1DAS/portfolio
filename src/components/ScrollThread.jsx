@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
+  buildAquaPulseSegment,
   buildCapabilitiesSegment,
   buildIdeaSegment,
   buildProjectsSegment,
@@ -11,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.clearScrollMemory('manual')
 
 const PROJ_CARD_ORDER = ['reported', 'located', 'filed', 'reviewed', 'assigned', 'resolved']
+const AQUA_CARD_ORDER = ['gauge', 'processor', 'oled', 'risk', 'sos']
 
 function measurePathLength(d) {
   if (!d) return 0
@@ -38,6 +40,7 @@ export const ScrollThread = () => {
       const capCanvas = capEl?.firstElementChild
       const ideaEl = document.getElementById('idea')
       const projEl = document.getElementById('projects')
+      const aquaEl = document.getElementById('aquapulse')
 
       if (!parent || !heroSvg || !heroThread || !capEl || !capCanvas) return
 
@@ -77,6 +80,7 @@ export const ScrollThread = () => {
 
       const ideaRect = ideaEl?.getBoundingClientRect() ?? null
       const projRect = projEl?.getBoundingClientRect() ?? null
+      const aquaRect = aquaEl?.getBoundingClientRect() ?? null
 
       let xLeft
       let xRight
@@ -180,6 +184,7 @@ export const ScrollThread = () => {
         }
       }
 
+      let projEndLen = ideaEndLen
       let projMeta = null
       if (projEl && projRect && projRect.width > 0 && projRect.height > 0) {
         const cardEls = PROJ_CARD_ORDER.map((key) =>
@@ -198,9 +203,36 @@ export const ScrollThread = () => {
         })
 
         combinedD += projSeg.cmds
+        projEndLen = measurePathLength(combinedD)
+        seamX = projSeg.bottomX
         projMeta = {
           isDesktop,
           waypoints: projSeg.waypoints,
+        }
+      }
+
+      let aquaMeta = null
+      if (aquaEl && aquaRect && aquaRect.width > 0 && aquaRect.height > 0) {
+        const cardEls = AQUA_CARD_ORDER.map((key) =>
+          aquaEl.querySelector(`[data-aqua-card="${key}"]`)
+        )
+        const aquaSeg = buildAquaPulseSegment({
+          seamX,
+          topY: aquaRect.top - parentRect.top,
+          width: aquaRect.width,
+          height: aquaRect.height,
+          prevHeight: projRect?.height ?? aquaRect.height,
+          parentLeft: parentRect.left,
+          parentTop: parentRect.top,
+          cardEls,
+          isDesktop,
+          isTablet,
+        })
+
+        combinedD += aquaSeg.cmds
+        aquaMeta = {
+          isDesktop,
+          waypoints: aquaSeg.waypoints,
         }
       }
 
@@ -208,8 +240,10 @@ export const ScrollThread = () => {
         d: combinedD,
         capEndLen,
         ideaEndLen,
+        projEndLen,
         ideaMeta,
         projMeta,
+        aquaMeta,
       })
     }
 
@@ -219,7 +253,7 @@ export const ScrollThread = () => {
     if (wrapperRef.current?.offsetParent) {
       ro.observe(wrapperRef.current.offsetParent)
     }
-    ;['hero', 'capabilities', 'idea', 'projects'].forEach((id) => {
+    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) ro.observe(el)
     })
@@ -243,11 +277,12 @@ export const ScrollThread = () => {
     const capEl = document.getElementById('capabilities')
     const ideaEl = document.getElementById('idea')
     const projEl = document.getElementById('projects')
+    const aquaEl = document.getElementById('aquapulse')
 
     if (!pathEl || !heroEl || !capEl || !threadState?.d) return
 
     const totalLength = pathEl.getTotalLength()
-    const { capEndLen, ideaEndLen, ideaMeta, projMeta, d } = threadState
+    const { capEndLen, ideaEndLen, projEndLen, ideaMeta, projMeta, aquaMeta, d } = threadState
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -298,8 +333,10 @@ export const ScrollThread = () => {
               totalLength,
               capEndLen,
               ideaEndLen,
+              projEndLen,
               ideaMeta,
               projMeta,
+              aquaMeta,
             },
           })
         )
@@ -323,16 +360,21 @@ export const ScrollThread = () => {
       const ideaScrollEnd = ideaEl
         ? ideaEl.getBoundingClientRect().bottom - parentTop - (vh - bottomOffset)
         : capScrollEnd
+      const projEndAnchor = aquaEl ? vh - bottomOffset : vh
       const projScrollEnd = projEl
-        ? projEl.getBoundingClientRect().bottom - parentTop - vh
+        ? projEl.getBoundingClientRect().bottom - parentTop - projEndAnchor
         : ideaScrollEnd
+      const aquaScrollEnd = aquaEl
+        ? aquaEl.getBoundingClientRect().bottom - parentTop - vh
+        : projScrollEnd
 
       const d1 = Math.max(1, capScrollEnd - heroScrollStart)
       const d2 = Math.max(1, ideaScrollEnd - capScrollEnd)
       const d3 = Math.max(1, projScrollEnd - ideaScrollEnd)
+      const d4 = Math.max(1, aquaScrollEnd - projScrollEnd)
 
-      const endTargetEl = projEl || ideaEl || capEl
-      const endTriggerPos = projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
+      const endTargetEl = aquaEl || projEl || ideaEl || capEl
+      const endTriggerPos = aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
 
       const tl = gsap.timeline({
         onUpdate: emitDraw,
@@ -354,7 +396,14 @@ export const ScrollThread = () => {
         tl.to(anim, { drawnLen: ideaEndLen, duration: d2, ease: 'none' })
       }
       if (projEl) {
-        tl.to(anim, { drawnLen: totalLength, duration: d3, ease: 'none' })
+        tl.to(anim, {
+          drawnLen: aquaEl ? projEndLen : totalLength,
+          duration: d3,
+          ease: 'none',
+        })
+      }
+      if (aquaEl) {
+        tl.to(anim, { drawnLen: totalLength, duration: d4, ease: 'none' })
       }
 
       ScrollTrigger.refresh()
@@ -380,8 +429,10 @@ export const ScrollThread = () => {
               totalLength,
               capEndLen,
               ideaEndLen,
+              projEndLen,
               ideaMeta,
               projMeta,
+              aquaMeta,
             },
           })
         )

@@ -23,6 +23,18 @@ const PROJECTS_RED_PATH =
 
 const PROJECTS_TAIL_PATH = PROJECTS_RED_PATH.slice(PROJECTS_RED_PATH.indexOf('C1086.5'))
 
+const AQUA_RED_PATH =
+  'M956.5 0.5C935.667 33.5 864.4 109.3 746 148.5' +
+  'C598 197.5 246 359 268 448.5' +
+  'C290 538 749 416.5 799 408' +
+  'C849 399.5 1068 299 1101 366' +
+  'C1134 433 1284.5 970.5 1024 826.5' +
+  'C763.5 682.5 715 530 653.5 633.5' +
+  'C592 737 575 987 549 1035' +
+  'C528.2 1073.4 376.333 1127.67 303 1150'
+
+const AQUA_TAIL_PATH = AQUA_RED_PATH.slice(AQUA_RED_PATH.indexOf('C598'))
+
 const fmt = (n) => n.toFixed(2)
 
 function transformIdeaSubpath(pathStr, mapX, mapY, mapBottomY) {
@@ -283,6 +295,20 @@ export function buildIdeaSegment({
   }
 }
 
+function measureCardBoxes(cardEls, parentLeft, parentTop) {
+  return cardEls.filter(Boolean).map((el) => {
+    const r = el.getBoundingClientRect()
+    return {
+      left: r.left - parentLeft,
+      right: r.right - parentLeft,
+      top: r.top - parentTop,
+      bottom: r.bottom - parentTop,
+      cx: r.left - parentLeft + r.width * 0.5,
+      cy: r.top - parentTop + r.height * 0.5,
+    }
+  })
+}
+
 export function buildProjectsSegment({
   seamX,
   topY,
@@ -318,17 +344,7 @@ export function buildProjectsSegment({
     }
   }
 
-  const boxes = cardEls.filter(Boolean).map((el) => {
-    const r = el.getBoundingClientRect()
-    return {
-      left: r.left - parentLeft,
-      right: r.right - parentLeft,
-      top: r.top - parentTop,
-      bottom: r.bottom - parentTop,
-      cx: r.left - parentLeft + r.width * 0.5,
-      cy: r.top - parentTop + r.height * 0.5,
-    }
-  })
+  const boxes = measureCardBoxes(cardEls, parentLeft, parentTop)
 
   if (boxes.length === 0) {
     return {
@@ -394,6 +410,110 @@ export function buildProjectsSegment({
   }
   const last = boxes[boxes.length - 1]
   const exitX = Math.max(42, Math.min(width - 42, last.cx + (boxes.length % 2 === 0 ? -40 : 40)))
+  curvePts.push({ x: exitX, y: endY })
+
+  return {
+    cmds: catmullRomSegments(curvePts, true, true),
+    waypoints,
+    bottomX: exitX,
+    bottomY: endY,
+  }
+}
+
+export function buildAquaPulseSegment({
+  seamX,
+  topY,
+  width,
+  height,
+  prevHeight,
+  parentLeft,
+  parentTop,
+  cardEls,
+  isDesktop,
+  isTablet,
+}) {
+  if (isDesktop) {
+    const sx = width / 1440
+    const sy = height / 1150
+    const projSy = (prevHeight || height) / 1008
+    const tx = (955.99 - 967.42) * sx
+    const ty = (1008 - 998.29) * projSy
+
+    const firstSeg =
+      `C${fmt(seamX + tx * 3.2)} ${fmt(topY + ty * 3.2)} ` +
+      `${fmt(864.4 * sx)} ${fmt(topY + 109.3 * sy)} ` +
+      `${fmt(746 * sx)} ${fmt(topY + 148.5 * sy)}`
+
+    const tail = transformProjectsSubpath(
+      AQUA_TAIL_PATH,
+      (x) => x * sx,
+      (y) => topY + y * sy
+    )
+
+    return {
+      cmds: `${firstSeg}${tail}`,
+      waypoints: [],
+      bottomX: 303 * sx,
+      bottomY: topY + height,
+    }
+  }
+
+  const boxes = measureCardBoxes(cardEls, parentLeft, parentTop)
+  if (boxes.length === 0) {
+    return {
+      cmds: `L${fmt(seamX)} ${fmt(topY + height)}`,
+      waypoints: [],
+      bottomX: seamX,
+      bottomY: topY + height,
+    }
+  }
+
+  const waypoints = boxes.map((b) => ({ x: b.cx, y: b.cy }))
+  const endY = topY + height
+
+  if (isTablet && boxes.length >= 5) {
+    const [b0, b1, b2, b3, b4] = boxes
+    const r2Bottom = Math.max(b2.bottom, b3.bottom)
+
+    const gap23Y = (r2Bottom + b4.top) * 0.5
+    const leftEdge = Math.max(24, b0.left * 0.65)
+    const rightEdge = Math.min(width - 24, b3.right + (width - b3.right) * 0.45)
+    const exitX = Math.max(48, b4.left - 36)
+
+    const curvePts = [
+      { x: seamX, y: topY },
+      { x: leftEdge, y: b0.cy - 20 },
+      { x: b1.cx, y: b1.cy + 20 },
+      { x: rightEdge, y: b3.cy },
+      { x: b2.cx - 10, y: gap23Y },
+      { x: b4.cx, y: b4.cy },
+      { x: exitX, y: endY },
+    ]
+
+    return {
+      cmds: catmullRomSegments(curvePts, true, true),
+      waypoints,
+      bottomX: exitX,
+      bottomY: endY,
+    }
+  }
+
+  const curvePts = [{ x: seamX, y: topY }]
+  for (let i = 0; i < boxes.length; i += 1) {
+    const curr = boxes[i]
+    const next = boxes[i + 1]
+    const onRight = i % 2 === 1
+    const sideX = onRight
+      ? Math.min(width - 16, curr.right - 10)
+      : Math.max(16, curr.left + 10)
+
+    curvePts.push({ x: sideX, y: curr.cy })
+    if (next) {
+      curvePts.push({ x: width * 0.5, y: (curr.bottom + next.top) * 0.5 })
+    }
+  }
+  const last = boxes[boxes.length - 1]
+  const exitX = Math.max(42, Math.min(width - 42, last.left - 18))
   curvePts.push({ x: exitX, y: endY })
 
   return {

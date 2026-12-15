@@ -7,6 +7,7 @@ import Hero from './components/Hero';
 import Capabilities from './components/Capabilities';
 import Idea from './components/Idea';
 import Projects from './components/Projects';
+import AquaPulse from './components/AquaPulse';
 import ScrollThread from './components/ScrollThread';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -56,6 +57,7 @@ export default function App() {
           <Capabilities />
           <Idea />
           <Projects />
+          <AquaPulse />
         </main>
       </div>
     </>

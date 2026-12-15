@@ -1,10 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap");
 @import "tailwindcss";
 
 @theme {
     --color-yellow: #e7d393;
     --color-white-100: #efefef;
+    --color-canvas: #efece4;
+    --color-signal: #ff1d22;
     --font-sans: "Exo 2", ui-sans-serif, system-ui, sans-serif;
     --font-heading: "Exo 2", serif;
     --font-serif: "DM Serif Text", serif;
@@ -51,7 +53,7 @@ body {
 
 @layer components {
     main {
-        @apply w-full overflow-x-hidden;
+        @apply relative w-full overflow-x-hidden;
     }
 
    nav {
@@ -96,8 +98,8 @@ body {
         }
 
         .hero-svg {
-            @apply block h-auto overflow-visible;
-            width: clamp(20rem, min(94vw, 132dvh), 96rem);
+            @apply block h-auto max-w-full overflow-visible;
+            width: clamp(19rem, min(90vw, 112dvh), 82rem);
         }
 
         .hero-text-layer {
@@ -119,10 +121,6 @@ body {
 
         .hero-thread-dot-start {
             animation: threadDotPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
-        }
-
-        .hero-thread-dot-end {
-            animation: threadDotPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 4.4s forwards;
         }
 
         .hero-foot {

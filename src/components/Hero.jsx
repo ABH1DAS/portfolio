@@ -33,7 +33,7 @@ const Hero = () => {
     };
 
     const lockScroll = () => {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.documentElement.style.overflowY = 'hidden';
       document.body.style.overflowY = 'hidden';
       window.addEventListener('wheel', preventScroll, { passive: false });
@@ -50,6 +50,10 @@ const Hero = () => {
     };
 
     const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       lockScroll();
@@ -110,7 +114,7 @@ const Hero = () => {
     <section id="hero">
       <div className="hero-bg-threads" aria-hidden="true">
         <Threads
-          color="#EFECE4"
+          color="#ffffff"
           lineCount={84}
           thickness={0.7}
           softness={0.6}
@@ -187,7 +191,7 @@ const Hero = () => {
             fill="#EFECE4"
           />
 
-          {/* 2. Red thread + endpoint circles in unified 960x606 coordinates */}
+          {/* 2. Red thread + start circle in unified 960x606 coordinates */}
           <path
             className="hero-thread"
             pathLength={1}
@@ -197,6 +201,7 @@ const Hero = () => {
             strokeLinecap="round"
             strokeLinejoin="round"
             mask="url(#thread-hide-rects)"
+            onAnimationEnd={() => footTlRef.current?.play()}
           />
 
           <circle
@@ -205,14 +210,6 @@ const Hero = () => {
             cy="5"
             r="5"
             fill="#FF1D22"
-          />
-          <circle
-            className="hero-thread-dot hero-thread-dot-end"
-            cx="813.231"
-            cy="601"
-            r="5"
-            fill="#FF1D22"
-            onAnimationEnd={() => footTlRef.current?.play()}
           />
         </svg>
       </div>
@@ -224,7 +221,7 @@ const Hero = () => {
         </div>
 
         <div className="overflow-hidden shrink-0">
-          <a ref={scrollCueRef} href="#work" className="scroll-cue">
+          <a ref={scrollCueRef} href="#capabilities" className="scroll-cue">
             Scroll to follow the thread <span aria-hidden="true">↓</span>
           </a>
         </div>

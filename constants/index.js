@@ -1,5 +1,5 @@
 export const navLinks=[
-    {id: "cpabilities", title: "CAPABILITIES"},
+    {id: "capabilities", title: "CAPABILITIES"},
     {id: "projects", title: "PROJECTS"},
     {id: "about", title: "ABOUT"},
     {id: "hobbies", title: "HOBBIES"},

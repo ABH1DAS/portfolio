@@ -1,18 +1,15 @@
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Capabilities from './components/Capabilities';
+import ScrollThread from './components/ScrollThread';
 
-import gsap from 'gsap';
-import {ScrollTrigger, SplitText} from "gsap/all";
-import Navbar from './components/Navbar.jsx'
-import Hero from './components/Hero.jsx';
-gsap.registerPlugin(ScrollTrigger, SplitText);
-
-const App = () => {
+export default function App() {
   return (
     <main>
-        <Navbar />
-        <Hero />
-        <div className='h-dvh bg-white'></div>
+      <Navbar />
+      <ScrollThread />
+      <Hero />
+      <Capabilities />
     </main>
-  )
+  );
 }
-
-export default App

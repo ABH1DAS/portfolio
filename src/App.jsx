@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Capabilities from './components/Capabilities';
 import Idea from './components/Idea';
+import Projects from './components/Projects';
 import ScrollThread from './components/ScrollThread';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -49,11 +50,12 @@ export default function App() {
     <>
       <Navbar />
       <div id="smooth-wrapper">
-        <main id="smooth-content">
+        <main id="smooth-content" className="relative">
           <ScrollThread />
           <Hero />
           <Capabilities />
           <Idea />
+          <Projects />
         </main>
       </div>
     </>

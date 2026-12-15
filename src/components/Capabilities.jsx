@@ -83,9 +83,9 @@ const desktopV = (value) => `calc(${value} * var(--v))`
 const ITEM_WIDTH = 382
 
 /** Binary-search the monotonic ScrollThread SVG path for the length where it reaches targetY. */
-function findPathLengthAtY(pathEl, totalLength, targetY) {
+function findPathLengthAtY(pathEl, maxLength, targetY) {
   let lo = 0
-  let hi = totalLength
+  let hi = maxLength
   for (let i = 0; i < 18; i += 1) {
     const mid = (lo + hi) / 2
     if (pathEl.getPointAtLength(mid).y < targetY) {
@@ -262,7 +262,7 @@ export default function Capabilities() {
       let cachedPathData = ''
       let thresholds = []
 
-      const computeThresholds = (pathEl, pathData, totalLength) => {
+      const computeThresholds = (pathEl, pathData, maxLength) => {
         const parentRect = capEl.offsetParent?.getBoundingClientRect()
         if (!parentRect) return
 
@@ -270,16 +270,17 @@ export default function Capabilities() {
         thresholds = entries.map(({ targetEl }) => {
           const rect = targetEl.getBoundingClientRect()
           const targetY = rect.top + rect.height / 2 - parentRect.top - 4
-          return findPathLengthAtY(pathEl, totalLength, targetY)
+          return findPathLengthAtY(pathEl, maxLength, targetY)
         })
       }
 
       const handleDraw = (event) => {
-        const { pathEl, pathData, drawnLen, totalLength } = event.detail || {}
-        if (!pathEl || !totalLength) return
+        const { pathEl, pathData, drawnLen, capEndLen, totalLength } = event.detail || {}
+        const maxCapLen = capEndLen ?? totalLength
+        if (!pathEl || !maxCapLen) return
 
         if (pathData !== cachedPathData) {
-          computeThresholds(pathEl, pathData, totalLength)
+          computeThresholds(pathEl, pathData, maxCapLen)
         }
 
         entries.forEach(({ timeline, state }, index) => {

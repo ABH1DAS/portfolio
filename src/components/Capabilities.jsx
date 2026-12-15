@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const timelines = [
   {
@@ -185,6 +188,72 @@ export default function Capabilities() {
 
     const mm = gsap.matchMedia()
 
+    // Headline: line-by-line blurred reveal + opposite left/right shift on scroll
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const revealLines = Array.from(capEl.querySelectorAll('[data-cap-line]'))
+      const shiftLines = Array.from(capEl.querySelectorAll('[data-cap-shift]'))
+
+      gsap.set(revealLines, { opacity: 0, y: 26, filter: 'blur(16px)' })
+
+      const headlineTl = gsap.timeline({ paused: true }).to(revealLines, {
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: 0.95,
+        ease: 'power2.out',
+        stagger: 0.18,
+      })
+
+      const headlineTrigger = ScrollTrigger.create({
+        trigger: capEl,
+        start: 'top 84%',
+        onEnter: () => headlineTl.play(),
+        onLeaveBack: () => headlineTl.reverse(),
+      })
+
+      const getAmp = () => {
+        const vw = window.innerWidth
+        return vw >= 880 ? Math.min(22, (20 / 1440) * vw) : 14
+      }
+
+      const shiftTweens = shiftLines.map((lineEl, index) => {
+        const dir = index % 2 === 0 ? -1 : 1
+        return gsap.fromTo(
+          lineEl,
+          { x: () => dir * getAmp() },
+          {
+            x: () => -dir * getAmp(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: capEl,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          }
+        )
+      })
+
+      return () => {
+        headlineTrigger.kill()
+        headlineTl.kill()
+        shiftTweens.forEach((t) => {
+          t.scrollTrigger?.kill()
+          t.kill()
+        })
+      }
+    })
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(capEl.querySelectorAll('[data-cap-shift], [data-cap-line]'), {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        filter: 'blur(0px)',
+      })
+    })
+
     const attachScrollReveal = (entries) => {
       let cachedPathData = ''
       let thresholds = []
@@ -311,12 +380,24 @@ export default function Capabilities() {
   }, [])
 
   return (
-    <section ref={sectionRef} id="capabilities" className="min-h-dvh bg-canvas text-black">
+    <section
+      ref={sectionRef}
+      id="capabilities"
+      className="min-h-dvh overflow-x-clip bg-canvas text-black"
+    >
       <div className="@container w-full">
         <div className="[--u:0.069444444cqw] [--v:min(var(--u),0.102dvh)] max-[879px]:px-5 max-[879px]:pt-16 max-[879px]:pb-14 max-[879px]:sm:px-6 min-[880px]:flex min-[880px]:min-h-dvh min-[880px]:flex-col min-[880px]:justify-between min-[880px]:pt-[min(7dvh,calc(80*var(--v)))] min-[880px]:pb-[min(2.2dvh,calc(24*var(--v)))]">
           <h1 className="font-sans text-[clamp(1.55rem,6.8vw,2.95rem)] leading-[0.94] font-bold tracking-[-0.03em] min-[600px]:ml-5 min-[880px]:ml-[calc(149*var(--u))] min-[880px]:text-[max(2.85rem,calc(78*var(--u)))] min-[880px]:leading-[0.8]">
-            <span className="block">FROM AN IDEA</span>
-            <span className="block">TO A WORKING THING.</span>
+            <span data-cap-shift className="block">
+              <span data-cap-line className="block">
+                FROM AN IDEA
+              </span>
+            </span>
+            <span data-cap-shift className="block">
+              <span data-cap-line className="block">
+                TO A WORKING THING.
+              </span>
+            </span>
           </h1>
           <div className="mt-10 grid gap-9 min-[600px]:mt-12 min-[600px]:gap-10 min-[880px]:mt-[min(6dvh,calc(72*var(--v)))] min-[880px]:block">
             {timelines.map((timeline) => (

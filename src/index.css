@@ -19,7 +19,6 @@ body {
     width: 100%;
     background-color: black;
     color: #EFECE4;
-    scroll-behavior: smooth;
     overflow-x: hidden;
 }
 

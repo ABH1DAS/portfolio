@@ -139,7 +139,6 @@ export const ScrollThread = () => {
       const firstRow = rows[0];
       const lines = capEl.querySelectorAll('[data-timeline-line]');
       const firstLine = lines[0];
-      const lastLine = lines[lines.length - 1];
       const scrollCueEl = document.querySelector('#hero .scroll-cue');
       const scrollCueBox =
         scrollCueEl?.parentElement?.getBoundingClientRect() ??
@@ -166,12 +165,7 @@ export const ScrollThread = () => {
                 return h1Bottom + (firstRowTop - h1Bottom) * 0.42;
               })()
             : capTop + 300.5 * scale;
-        const yBottom = lastLine
-          ? (() => {
-              const lastLineRect = lastLine.getBoundingClientRect();
-              return lastLineRect.top + lastLineRect.height / 2 - parentRect.top + 120 * scale;
-            })()
-          : capTop + 959.5 * scale;
+        const yBottom = capEl.getBoundingClientRect().bottom - parentRect.top + 1;
 
         setPathData(
           buildResponsivePath({
@@ -191,7 +185,6 @@ export const ScrollThread = () => {
       } else {
         const markers = capEl.querySelectorAll('[data-capability-marker]');
         const firstMarker = markers[0];
-        const lastMarker = markers[markers.length - 1];
 
         const xLeft =
           isTablet && firstLine
@@ -216,18 +209,7 @@ export const ScrollThread = () => {
           Math.max(xLeft + 80, capRect.right - parentRect.left - (isTablet ? 20 : 12))
         );
 
-        const yBottom =
-          isTablet && lastLine
-            ? (() => {
-                const rect = lastLine.getBoundingClientRect();
-                return rect.top + rect.height / 2 - parentRect.top;
-              })()
-            : lastMarker
-              ? (() => {
-                  const rect = lastMarker.getBoundingClientRect();
-                  return rect.top + rect.height / 2 - parentRect.top;
-                })()
-              : capEl.getBoundingClientRect().bottom - parentRect.top - 40;
+        const yBottom = capEl.getBoundingClientRect().bottom - parentRect.top + 1;
 
         setPathData(
           buildResponsivePath({

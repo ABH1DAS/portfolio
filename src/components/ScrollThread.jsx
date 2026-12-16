@@ -6,6 +6,7 @@ import {
   buildCapabilitiesSegment,
   buildIdeaSegment,
   buildProjectsSegment,
+  buildZivanSegment,
 } from '../utils/threadPaths'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -13,6 +14,7 @@ ScrollTrigger.clearScrollMemory('manual')
 
 const PROJ_CARD_ORDER = ['reported', 'located', 'filed', 'reviewed', 'assigned', 'resolved']
 const AQUA_CARD_ORDER = ['gauge', 'processor', 'oled', 'risk', 'sos']
+const ZIVAN_CARD_ORDER = ['watch', 'wellness', 'mood', 'sos', 'ambulance']
 
 function measurePathLength(d) {
   if (!d) return 0
@@ -41,6 +43,7 @@ export const ScrollThread = () => {
       const ideaEl = document.getElementById('idea')
       const projEl = document.getElementById('projects')
       const aquaEl = document.getElementById('aquapulse')
+      const zivanEl = document.getElementById('zivan')
 
       if (!parent || !heroSvg || !heroThread || !capEl || !capCanvas) return
 
@@ -81,6 +84,7 @@ export const ScrollThread = () => {
       const ideaRect = ideaEl?.getBoundingClientRect() ?? null
       const projRect = projEl?.getBoundingClientRect() ?? null
       const aquaRect = aquaEl?.getBoundingClientRect() ?? null
+      const zivanRect = zivanEl?.getBoundingClientRect() ?? null
 
       let xLeft
       let xRight
@@ -211,6 +215,7 @@ export const ScrollThread = () => {
         }
       }
 
+      let aquaEndLen = projEndLen
       let aquaMeta = null
       if (aquaEl && aquaRect && aquaRect.width > 0 && aquaRect.height > 0) {
         const cardEls = AQUA_CARD_ORDER.map((key) =>
@@ -230,9 +235,36 @@ export const ScrollThread = () => {
         })
 
         combinedD += aquaSeg.cmds
+        aquaEndLen = measurePathLength(combinedD)
+        seamX = aquaSeg.bottomX
         aquaMeta = {
           isDesktop,
           waypoints: aquaSeg.waypoints,
+        }
+      }
+
+      let zivanMeta = null
+      if (zivanEl && zivanRect && zivanRect.width > 0 && zivanRect.height > 0) {
+        const cardEls = ZIVAN_CARD_ORDER.map((key) =>
+          zivanEl.querySelector(`[data-zivan-card="${key}"]`)
+        )
+        const zivanSeg = buildZivanSegment({
+          seamX,
+          topY: zivanRect.top - parentRect.top,
+          width: zivanRect.width,
+          height: zivanRect.height,
+          prevHeight: aquaRect?.height ?? zivanRect.height,
+          parentLeft: parentRect.left,
+          parentTop: parentRect.top,
+          cardEls,
+          isDesktop,
+          isTablet,
+        })
+
+        combinedD += zivanSeg.cmds
+        zivanMeta = {
+          isDesktop,
+          waypoints: zivanSeg.waypoints,
         }
       }
 
@@ -241,9 +273,11 @@ export const ScrollThread = () => {
         capEndLen,
         ideaEndLen,
         projEndLen,
+        aquaEndLen,
         ideaMeta,
         projMeta,
         aquaMeta,
+        zivanMeta,
       })
     }
 
@@ -253,7 +287,7 @@ export const ScrollThread = () => {
     if (wrapperRef.current?.offsetParent) {
       ro.observe(wrapperRef.current.offsetParent)
     }
-    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse'].forEach((id) => {
+    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse', 'zivan'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) ro.observe(el)
     })
@@ -278,11 +312,22 @@ export const ScrollThread = () => {
     const ideaEl = document.getElementById('idea')
     const projEl = document.getElementById('projects')
     const aquaEl = document.getElementById('aquapulse')
+    const zivanEl = document.getElementById('zivan')
 
     if (!pathEl || !heroEl || !capEl || !threadState?.d) return
 
     const totalLength = pathEl.getTotalLength()
-    const { capEndLen, ideaEndLen, projEndLen, ideaMeta, projMeta, aquaMeta, d } = threadState
+    const {
+      capEndLen,
+      ideaEndLen,
+      projEndLen,
+      aquaEndLen,
+      ideaMeta,
+      projMeta,
+      aquaMeta,
+      zivanMeta,
+      d,
+    } = threadState
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -334,9 +379,11 @@ export const ScrollThread = () => {
               capEndLen,
               ideaEndLen,
               projEndLen,
+              aquaEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
+              zivanMeta,
             },
           })
         )
@@ -364,17 +411,23 @@ export const ScrollThread = () => {
       const projScrollEnd = projEl
         ? projEl.getBoundingClientRect().bottom - parentTop - projEndAnchor
         : ideaScrollEnd
+      const aquaEndAnchor = zivanEl ? vh - bottomOffset : vh
       const aquaScrollEnd = aquaEl
-        ? aquaEl.getBoundingClientRect().bottom - parentTop - vh
+        ? aquaEl.getBoundingClientRect().bottom - parentTop - aquaEndAnchor
         : projScrollEnd
+      const zivanScrollEnd = zivanEl
+        ? zivanEl.getBoundingClientRect().bottom - parentTop - vh
+        : aquaScrollEnd
 
       const d1 = Math.max(1, capScrollEnd - heroScrollStart)
       const d2 = Math.max(1, ideaScrollEnd - capScrollEnd)
       const d3 = Math.max(1, projScrollEnd - ideaScrollEnd)
       const d4 = Math.max(1, aquaScrollEnd - projScrollEnd)
+      const d5 = Math.max(1, zivanScrollEnd - aquaScrollEnd)
 
-      const endTargetEl = aquaEl || projEl || ideaEl || capEl
-      const endTriggerPos = aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
+      const endTargetEl = zivanEl || aquaEl || projEl || ideaEl || capEl
+      const endTriggerPos =
+        zivanEl || aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
 
       const tl = gsap.timeline({
         onUpdate: emitDraw,
@@ -403,7 +456,14 @@ export const ScrollThread = () => {
         })
       }
       if (aquaEl) {
-        tl.to(anim, { drawnLen: totalLength, duration: d4, ease: 'none' })
+        tl.to(anim, {
+          drawnLen: zivanEl ? aquaEndLen : totalLength,
+          duration: d4,
+          ease: 'none',
+        })
+      }
+      if (zivanEl) {
+        tl.to(anim, { drawnLen: totalLength, duration: d5, ease: 'none' })
       }
 
       ScrollTrigger.refresh()
@@ -430,9 +490,11 @@ export const ScrollThread = () => {
               capEndLen,
               ideaEndLen,
               projEndLen,
+              aquaEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
+              zivanMeta,
             },
           })
         )

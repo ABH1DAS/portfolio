@@ -8,6 +8,7 @@ import Capabilities from './components/Capabilities';
 import Idea from './components/Idea';
 import Projects from './components/Projects';
 import AquaPulse from './components/AquaPulse';
+import Zivan from './components/Zivan';
 import ScrollThread from './components/ScrollThread';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -58,6 +59,7 @@ export default function App() {
           <Idea />
           <Projects />
           <AquaPulse />
+          <Zivan />
         </main>
       </div>
     </>

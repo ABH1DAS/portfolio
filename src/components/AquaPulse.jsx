@@ -1052,14 +1052,15 @@ export const AquaPulse = () => {
       let aquaStartLen = 0
 
       const handleDraw = (event) => {
-        const { pathEl, pathData, drawnLen, totalLength, projEndLen, aquaMeta } =
+        const { pathEl, pathData, drawnLen, totalLength, projEndLen, aquaEndLen, aquaMeta } =
           event.detail || {}
-        if (!pathEl || !aquaMeta || totalLength <= projEndLen) return
+        const segEnd = aquaEndLen || totalLength
+        if (!pathEl || !aquaMeta || segEnd <= projEndLen) return
 
         if (pathData !== cachedPathData) {
           cachedPathData = pathData
           aquaStartLen = projEndLen
-          const segSpan = totalLength - projEndLen
+          const segSpan = segEnd - projEndLen
 
           if (aquaMeta.isDesktop) {
             // Desktop curve trajectory order: gauge -> processor -> risk -> oled -> sos
@@ -1214,20 +1215,23 @@ export const AquaPulse = () => {
           </div>
         </div>
 
-        {/* Footer EXPLORE PROJECT right-aligned label (static until URL specified) */}
+        {/* Footer EXPLORE PROJECT link */}
         <div
           data-aqua-footer
           className="relative z-10 flex justify-end max-[879px]:order-4 max-[879px]:px-6 max-[879px]:pt-10 max-[879px]:pb-12 min-[880px]:absolute min-[880px]:inset-x-0 min-[880px]:bottom-[3.9%] min-[880px]:pr-[calc(53*var(--u))]"
         >
-          <div
+          <a
             data-aqua-explore
-            aria-label="Explore Project"
-            className="select-none"
+            href="https://stpi-flood-alert-system.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Explore AquaPulse Project"
+            className="group block w-fit cursor-pointer select-none"
           >
-            <div className="w-[220px] border-t border-canvas pt-3 text-right font-sans text-sm font-normal uppercase tracking-[0.06em] text-canvas min-[880px]:w-[calc(266*var(--u))] min-[880px]:pt-[calc(14*var(--u))] min-[880px]:text-[max(0.875rem,calc(17*var(--u)))]">
+            <div className="w-[220px] border-t border-canvas pt-3 text-right font-sans text-sm font-normal uppercase tracking-[0.06em] text-canvas transition-colors duration-200 group-hover:border-signal group-hover:text-signal min-[880px]:w-[calc(266*var(--u))] min-[880px]:pt-[calc(14*var(--u))] min-[880px]:text-[max(0.875rem,calc(17*var(--u)))]">
               EXPLORE PROJECT
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>

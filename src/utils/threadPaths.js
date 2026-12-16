@@ -35,6 +35,19 @@ const AQUA_RED_PATH =
 
 const AQUA_TAIL_PATH = AQUA_RED_PATH.slice(AQUA_RED_PATH.indexOf('C598'))
 
+const ZIVAN_RED_PATH =
+  'M302.5 0.5C210 58 46 142 63 195' +
+  'C76 235.5 236 328 418 292.5' +
+  'C582 260.5 745 230 855 244' +
+  'C965 258 1152 292 1262 290' +
+  'C1366 288 1402 566 1290.5 617' +
+  'C1179 662.5 755 509 686 553' +
+  'C617 597 236 634 302.5 745' +
+  'C375 866 915 876 1025 936' +
+  'C1069 960 1079 998 1078.5 1026.5'
+
+const ZIVAN_TAIL_PATH = ZIVAN_RED_PATH.slice(ZIVAN_RED_PATH.indexOf('C76 235.5'))
+
 const fmt = (n) => n.toFixed(2)
 
 function transformIdeaSubpath(pathStr, mapX, mapY, mapBottomY) {
@@ -58,29 +71,114 @@ function transformProjectsSubpath(pathStr, mapX, mapY) {
   })
 }
 
+function enforceSmoothCubics(startPt, cmdsStr) {
+  const segs = []
+  cmdsStr.replace(/C([^MC]*)/gi, (_, rawArgs) => {
+    const n = rawArgs.trim().split(/[\s,]+/).map(Number)
+    if (n.length >= 6) {
+      segs.push({
+        cp1: { x: n[0], y: n[1] },
+        cp2: { x: n[2], y: n[3] },
+        end: { x: n[4], y: n[5] },
+      })
+    }
+    return ''
+  })
+
+  for (let i = 1; i < segs.length; i += 1) {
+    const prev = segs[i - 1]
+    const next = segs[i]
+    const pPrev = i === 1 ? startPt : segs[i - 2].end
+    const p = prev.end
+    const pNext = next.end
+
+    const vInX = p.x - prev.cp2.x
+    const vInY = p.y - prev.cp2.y
+    const lIn = Math.hypot(vInX, vInY)
+
+    const vOutX = next.cp1.x - p.x
+    const vOutY = next.cp1.y - p.y
+    const lOut = Math.hypot(vOutX, vOutY)
+
+    const uInX = lIn > 1e-3 ? vInX / lIn : 0
+    const uInY = lIn > 1e-3 ? vInY / lIn : 1
+    const uOutX = lOut > 1e-3 ? vOutX / lOut : uInX
+    const uOutY = lOut > 1e-3 ? vOutY / lOut : uInY
+
+    let dx = uInX + uOutX
+    let dy = uInY + uOutY
+    let dLen = Math.hypot(dx, dy)
+    if (dLen < 1e-3) {
+      dx = pNext.x - pPrev.x
+      dy = pNext.y - pPrev.y
+      dLen = Math.hypot(dx, dy) || 1
+    }
+    const dirX = dx / dLen
+    const dirY = dy / dLen
+
+    const cIn = Math.hypot(p.x - pPrev.x, p.y - pPrev.y)
+    const cOut = Math.hypot(pNext.x - p.x, pNext.y - p.y)
+    const adjIn = Math.min(cIn * 0.44, Math.max(lIn, cIn * 0.22))
+    const adjOut = Math.min(cOut * 0.44, Math.max(lOut, cOut * 0.22))
+
+    prev.cp2.x = p.x - dirX * adjIn
+    prev.cp2.y = p.y - dirY * adjIn
+    next.cp1.x = p.x + dirX * adjOut
+    next.cp1.y = p.y + dirY * adjOut
+  }
+
+  return segs
+    .map(
+      (s) =>
+        `C${fmt(s.cp1.x)} ${fmt(s.cp1.y)} ${fmt(s.cp2.x)} ${fmt(s.cp2.y)} ${fmt(s.end.x)} ${fmt(s.end.y)}`
+    )
+    .join('')
+}
+
 function catmullRomSegments(pts, startVertical = true, endVertical = true) {
   if (pts.length < 2) return ''
+  const n = pts.length
+  const d = []
+  const dt = []
+  for (let i = 0; i < n - 1; i += 1) {
+    const dist = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y)
+    d.push(dist)
+    dt.push(Math.max(1e-3, Math.sqrt(Math.max(1, dist))))
+  }
+
+  const tangents = pts.map((p, i) => {
+    if (i === 0) {
+      if (startVertical) return { x: 0, y: (d[0] * 1.15) / dt[0] }
+      return {
+        x: (pts[1].x - p.x) / dt[0],
+        y: (pts[1].y - p.y) / dt[0],
+      }
+    }
+    if (i === n - 1) {
+      if (endVertical) return { x: 0, y: (d[n - 2] * 1.15) / dt[n - 2] }
+      return {
+        x: (p.x - pts[n - 2].x) / dt[n - 2],
+        y: (p.y - pts[n - 2].y) / dt[n - 2],
+      }
+    }
+    const pPrev = pts[i - 1]
+    const pNext = pts[i + 1]
+    const dtPrev = dt[i - 1]
+    const dtCurr = dt[i]
+    return {
+      x: (p.x - pPrev.x) / dtPrev - (pNext.x - pPrev.x) / (dtPrev + dtCurr) + (pNext.x - p.x) / dtCurr,
+      y: (p.y - pPrev.y) / dtPrev - (pNext.y - pPrev.y) / (dtPrev + dtCurr) + (pNext.y - p.y) / dtCurr,
+    }
+  })
+
   let cmds = ''
-  for (let i = 0; i < pts.length - 1; i += 1) {
-    const p0 = i === 0 ? pts[0] : pts[i - 1]
+  for (let i = 0; i < n - 1; i += 1) {
     const p1 = pts[i]
     const p2 = pts[i + 1]
-    const p3 = i + 2 < pts.length ? pts[i + 2] : p2
-
-    let cp1x = p1.x + (p2.x - p0.x) / 6
-    let cp1y = p1.y + (p2.y - p0.y) / 6
-    let cp2x = p2.x - (p3.x - p1.x) / 6
-    let cp2y = p2.y - (p3.y - p1.y) / 6
-
-    if (i === 0 && startVertical) {
-      cp1x = p1.x
-      cp1y = p1.y + Math.max(24, (p2.y - p1.y) * 0.55)
-    }
-    if (i === pts.length - 2 && endVertical) {
-      cp2x = p2.x
-      cp2y = p2.y - Math.max(24, (p2.y - p1.y) * 0.55)
-    }
-
+    const cp1x = p1.x + (tangents[i].x * dt[i]) / 3
+    const cp1y = p1.y + (tangents[i].y * dt[i]) / 3
+    const cp2x = p2.x - (tangents[i + 1].x * dt[i]) / 3
+    const cp2y = p2.y - (tangents[i + 1].y * dt[i]) / 3
     cmds += `C${fmt(cp1x)} ${fmt(cp1y)} ${fmt(cp2x)} ${fmt(cp2y)} ${fmt(p2.x)} ${fmt(p2.y)}`
   }
   return cmds
@@ -153,7 +251,7 @@ export function buildCapabilitiesSegment({
   const sx = spanX / 360
   const sy = spanY / 581.5
   const r = Math.min(60 * scale, spanY * 0.22, (xRight - xLeft) * 0.2)
-  const rk = r / 60
+  const k = 0.4477
 
   const maxCueX = cueBounds ? cueBounds.left - 24 : Infinity
   const minCueY = cueBounds ? cueBounds.bottom + 20 : 0
@@ -172,9 +270,14 @@ export function buildCapabilitiesSegment({
   const dropStartY = Math.min(yCross - r, Math.max(bendY + 36, y0 + 350.5 * sy))
   const dropEndY = Math.max(dropStartY, yCross - r)
   const dy2 = Math.max(24, dropStartY - bendY)
-  const cp3X = Math.max(bendX, Math.min(xRight, x0 + 112 * sx))
-  const cp3Y = Math.min(dropStartY, Math.max(bendY + dy2 * 0.35, y0 + 177 * sy))
-  const cp4Y = Math.min(dropStartY, Math.max(cp3Y, bendY + dy2 * 0.55))
+
+  const vInX = bendX - cp2X
+  const vInY = bendY - cp2Y
+  const vInLen = Math.hypot(vInX, vInY) || 1
+  const outLen = dy2 * 0.42
+  const cp3X = Math.max(bendX, Math.min(xRight, bendX + (vInX / vInLen) * outLen))
+  const cp3Y = Math.min(dropStartY, bendY + (vInY / vInLen) * outLen)
+  const cp4Y = Math.min(dropStartY, Math.max(cp3Y, bendY + dy2 * 0.56))
   const endY = Math.max(yCross + r + 24, yEnd)
 
   return {
@@ -183,9 +286,9 @@ export function buildCapabilitiesSegment({
       `C ${fmt(cp1X)} ${fmt(cp1Y)}, ${fmt(cp2X)} ${fmt(cp2Y)}, ${fmt(bendX)} ${fmt(bendY)}`,
       `C ${fmt(cp3X)} ${fmt(cp3Y)}, ${fmt(xRight)} ${fmt(cp4Y)}, ${fmt(xRight)} ${fmt(dropStartY)}`,
       `L ${fmt(xRight)} ${fmt(dropEndY)}`,
-      `C ${fmt(xRight - 1.333 * rk)} ${fmt(yCross - 39.834 * rk)}, ${fmt(xRight - 15.6 * rk)} ${fmt(yCross - 1.2 * rk)}, ${fmt(xRight - r)} ${fmt(yCross)}`,
+      `C ${fmt(xRight)} ${fmt(yCross - r * k)}, ${fmt(xRight - r * k)} ${fmt(yCross)}, ${fmt(xRight - r)} ${fmt(yCross)}`,
       `L ${fmt(xLeft + r)} ${fmt(yCross)}`,
-      `C ${fmt(xLeft + 40.167 * rk)} ${fmt(yCross + 2.333 * rk)}, ${fmt(xLeft + 1.2 * rk)} ${fmt(yCross + 18.8 * rk)}, ${fmt(xLeft)} ${fmt(yCross + r)}`,
+      `C ${fmt(xLeft + r * k)} ${fmt(yCross)}, ${fmt(xLeft)} ${fmt(yCross + r * k)}, ${fmt(xLeft)} ${fmt(yCross + r)}`,
       `L ${fmt(xLeft)} ${fmt(endY)}`,
     ].join(' '),
     endX: xLeft,
@@ -337,7 +440,7 @@ export function buildProjectsSegment({
     )
 
     return {
-      cmds: `${firstSeg}${tail}`,
+      cmds: enforceSmoothCubics({ x: seamX, y: topY }, `${firstSeg}${tail}`),
       waypoints: [],
       bottomX: 955.99 * sx,
       bottomY: topY + height,
@@ -451,7 +554,7 @@ export function buildAquaPulseSegment({
     )
 
     return {
-      cmds: `${firstSeg}${tail}`,
+      cmds: enforceSmoothCubics({ x: seamX, y: topY }, `${firstSeg}${tail}`),
       waypoints: [],
       bottomX: 303 * sx,
       bottomY: topY + height,
@@ -514,6 +617,107 @@ export function buildAquaPulseSegment({
   }
   const last = boxes[boxes.length - 1]
   const exitX = Math.max(42, Math.min(width - 42, last.left - 18))
+  curvePts.push({ x: exitX, y: endY })
+
+  return {
+    cmds: catmullRomSegments(curvePts, true, true),
+    waypoints,
+    bottomX: exitX,
+    bottomY: endY,
+  }
+}
+
+export function buildZivanSegment({
+  seamX,
+  topY,
+  width,
+  height,
+  prevHeight,
+  parentLeft,
+  parentTop,
+  cardEls,
+  isDesktop,
+  isTablet,
+}) {
+  if (isDesktop) {
+    const sx = width / 1440
+    const sy = height / 1024
+    const prevSy = (prevHeight || height) / 1150
+    const tx = (303 - 376.333) * sx
+    const ty = (1150 - 1127.67) * prevSy
+
+    const firstSeg =
+      `C${fmt(seamX + tx * 1.45)} ${fmt(topY + ty * 1.45)} ` +
+      `${fmt(46 * sx)} ${fmt(topY + 142 * sy)} ` +
+      `${fmt(63 * sx)} ${fmt(topY + 195 * sy)}`
+
+    const tail = transformProjectsSubpath(
+      ZIVAN_TAIL_PATH,
+      (x) => x * sx,
+      (y) => topY + y * sy
+    )
+
+    return {
+      cmds: enforceSmoothCubics({ x: seamX, y: topY }, `${firstSeg}${tail}`),
+      waypoints: [],
+      bottomX: 1078.5 * sx,
+      bottomY: topY + height,
+    }
+  }
+
+  const boxes = measureCardBoxes(cardEls, parentLeft, parentTop)
+  if (boxes.length === 0) {
+    return {
+      cmds: `L${fmt(seamX)} ${fmt(topY + height)}`,
+      waypoints: [],
+      bottomX: seamX,
+      bottomY: topY + height,
+    }
+  }
+
+  const waypoints = boxes.map((b) => ({ x: b.cx, y: b.cy }))
+  const endY = topY + height
+
+  if (isTablet && boxes.length >= 5) {
+    const [b0, b1, b2, b3, b4] = boxes
+    const leftEdge = Math.max(24, b0.left * 0.65)
+    const rightEdge = Math.min(width - 24, Math.max(b1.right, b3.right) + 12)
+    const exitX = Math.min(width - 48, b4.right - 24)
+
+    const curvePts = [
+      { x: seamX, y: topY },
+      { x: leftEdge, y: b0.cy - 18 },
+      { x: b1.cx + 12, y: b1.cy + 18 },
+      { x: b2.cx - 10, y: b2.cy - 12 },
+      { x: rightEdge, y: b3.cy + 16 },
+      { x: b4.cx, y: b4.cy },
+      { x: exitX, y: endY },
+    ]
+
+    return {
+      cmds: catmullRomSegments(curvePts, true, true),
+      waypoints,
+      bottomX: exitX,
+      bottomY: endY,
+    }
+  }
+
+  const curvePts = [{ x: seamX, y: topY }]
+  for (let i = 0; i < boxes.length; i += 1) {
+    const curr = boxes[i]
+    const next = boxes[i + 1]
+    const onRight = i % 2 === 1
+    const sideX = onRight
+      ? Math.min(width - 16, curr.right - 10)
+      : Math.max(16, curr.left + 10)
+
+    curvePts.push({ x: sideX, y: curr.cy })
+    if (next) {
+      curvePts.push({ x: width * 0.5, y: (curr.bottom + next.top) * 0.5 })
+    }
+  }
+  const last = boxes[boxes.length - 1]
+  const exitX = Math.max(42, Math.min(width - 42, last.right - 20))
   curvePts.push({ x: exitX, y: endY })
 
   return {

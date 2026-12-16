@@ -69,7 +69,7 @@ export default function Idea() {
             y: 0,
             filter: 'blur(0px)',
             duration: 0.95,
-            ease: 'power2.out',
+            ease: 'power3.out',
           })
         }
         if (subtext) {
@@ -80,10 +80,10 @@ export default function Idea() {
               opacity: 1,
               y: 0,
               filter: 'blur(0px)',
-              duration: 1.0,
-              ease: 'power2.out',
+              duration: 0.95,
+              ease: 'power3.out',
             },
-            '>-0.15'
+            '<+0.08'
           )
         }
         stageTls[key] = tl

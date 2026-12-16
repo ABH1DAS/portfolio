@@ -1059,14 +1059,15 @@ export const Zivan = () => {
       let zivanStartLen = 0
 
       const handleDraw = (event) => {
-        const { pathEl, pathData, drawnLen, totalLength, aquaEndLen, zivanMeta } =
+        const { pathEl, pathData, drawnLen, totalLength, aquaEndLen, zivanEndLen, zivanMeta } =
           event.detail || {}
         if (!pathEl || !zivanMeta || totalLength <= aquaEndLen) return
 
         if (pathData !== cachedPathData) {
           cachedPathData = pathData
           zivanStartLen = aquaEndLen
-          const segSpan = totalLength - aquaEndLen
+          const segEnd = zivanEndLen > aquaEndLen ? zivanEndLen : totalLength
+          const segSpan = segEnd - aquaEndLen
 
           if (zivanMeta.isDesktop) {
             cardThresholds = [

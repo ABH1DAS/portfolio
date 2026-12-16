@@ -9,6 +9,7 @@ import Idea from './components/Idea';
 import Projects from './components/Projects';
 import AquaPulse from './components/AquaPulse';
 import Zivan from './components/Zivan';
+import About from './components/About';
 import ScrollThread from './components/ScrollThread';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -23,8 +24,11 @@ export default function App() {
         content: '#smooth-content',
         smooth: 2.1,
         effects: false,
-        smoothTouch: 0.35,
+        smoothTouch: 0,
       });
+
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      smoother.scrollTop(0);
 
       const handleAnchorClick = (event) => {
         const anchor = event.target.closest?.('a[href^="#"]');
@@ -37,10 +41,14 @@ export default function App() {
         smoother.scrollTo(target, true, 'top top');
       };
 
+      const refreshLayout = () => ScrollTrigger.refresh();
       document.addEventListener('click', handleAnchorClick);
+      window.addEventListener('load', refreshLayout);
+      document.fonts?.ready?.then(refreshLayout);
 
       return () => {
         document.removeEventListener('click', handleAnchorClick);
+        window.removeEventListener('load', refreshLayout);
         smoother.kill();
       };
     });
@@ -60,6 +68,7 @@ export default function App() {
           <Projects />
           <AquaPulse />
           <Zivan />
+          <About />
         </main>
       </div>
     </>

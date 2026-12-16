@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
+  buildAboutSegment,
   buildAquaPulseSegment,
   buildCapabilitiesSegment,
   buildIdeaSegment,
@@ -44,6 +45,7 @@ export const ScrollThread = () => {
       const projEl = document.getElementById('projects')
       const aquaEl = document.getElementById('aquapulse')
       const zivanEl = document.getElementById('zivan')
+      const aboutEl = document.getElementById('about')
 
       if (!parent || !heroSvg || !heroThread || !capEl || !capCanvas) return
 
@@ -85,6 +87,7 @@ export const ScrollThread = () => {
       const projRect = projEl?.getBoundingClientRect() ?? null
       const aquaRect = aquaEl?.getBoundingClientRect() ?? null
       const zivanRect = zivanEl?.getBoundingClientRect() ?? null
+      const aboutRect = aboutEl?.getBoundingClientRect() ?? null
 
       let xLeft
       let xRight
@@ -243,6 +246,7 @@ export const ScrollThread = () => {
         }
       }
 
+      let zivanEndLen = aquaEndLen
       let zivanMeta = null
       if (zivanEl && zivanRect && zivanRect.width > 0 && zivanRect.height > 0) {
         const cardEls = ZIVAN_CARD_ORDER.map((key) =>
@@ -262,10 +266,28 @@ export const ScrollThread = () => {
         })
 
         combinedD += zivanSeg.cmds
+        seamX = zivanSeg.bottomX
+        zivanEndLen = measurePathLength(combinedD)
         zivanMeta = {
           isDesktop,
           waypoints: zivanSeg.waypoints,
         }
+      }
+
+      if (aboutEl && aboutRect && aboutRect.width > 0 && aboutRect.height > 0) {
+        const stageEl = aboutEl.querySelector('[data-about-fingerprint]')
+        const aboutSeg = buildAboutSegment({
+          seamX,
+          topY: aboutRect.top - parentRect.top,
+          width: aboutRect.width,
+          height: aboutRect.height,
+          parentLeft: parentRect.left,
+          parentTop: parentRect.top,
+          isDesktop,
+          stageEl,
+        })
+
+        combinedD += aboutSeg.cmds
       }
 
       setThreadState({
@@ -274,6 +296,7 @@ export const ScrollThread = () => {
         ideaEndLen,
         projEndLen,
         aquaEndLen,
+        zivanEndLen,
         ideaMeta,
         projMeta,
         aquaMeta,
@@ -287,7 +310,7 @@ export const ScrollThread = () => {
     if (wrapperRef.current?.offsetParent) {
       ro.observe(wrapperRef.current.offsetParent)
     }
-    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse', 'zivan'].forEach((id) => {
+    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse', 'zivan', 'about'].forEach((id) => {
       const el = document.getElementById(id)
       if (el) ro.observe(el)
     })
@@ -301,7 +324,7 @@ export const ScrollThread = () => {
     }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const pathEl = pathRef.current
     const glowEl = glowPathRef.current
     const glowGroupEl = glowGroupRef.current
@@ -313,6 +336,7 @@ export const ScrollThread = () => {
     const projEl = document.getElementById('projects')
     const aquaEl = document.getElementById('aquapulse')
     const zivanEl = document.getElementById('zivan')
+    const aboutEl = document.getElementById('about')
 
     if (!pathEl || !heroEl || !capEl || !threadState?.d) return
 
@@ -322,6 +346,7 @@ export const ScrollThread = () => {
       ideaEndLen,
       projEndLen,
       aquaEndLen,
+      zivanEndLen,
       ideaMeta,
       projMeta,
       aquaMeta,
@@ -380,6 +405,7 @@ export const ScrollThread = () => {
               ideaEndLen,
               projEndLen,
               aquaEndLen,
+              zivanEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
@@ -415,19 +441,24 @@ export const ScrollThread = () => {
       const aquaScrollEnd = aquaEl
         ? aquaEl.getBoundingClientRect().bottom - parentTop - aquaEndAnchor
         : projScrollEnd
+      const zivanEndAnchor = aboutEl ? vh - bottomOffset : vh
       const zivanScrollEnd = zivanEl
-        ? zivanEl.getBoundingClientRect().bottom - parentTop - vh
+        ? zivanEl.getBoundingClientRect().bottom - parentTop - zivanEndAnchor
         : aquaScrollEnd
+      const aboutScrollEnd = aboutEl
+        ? aboutEl.getBoundingClientRect().bottom - parentTop - vh
+        : zivanScrollEnd
 
       const d1 = Math.max(1, capScrollEnd - heroScrollStart)
       const d2 = Math.max(1, ideaScrollEnd - capScrollEnd)
       const d3 = Math.max(1, projScrollEnd - ideaScrollEnd)
       const d4 = Math.max(1, aquaScrollEnd - projScrollEnd)
       const d5 = Math.max(1, zivanScrollEnd - aquaScrollEnd)
+      const d6 = Math.max(1, aboutScrollEnd - zivanScrollEnd)
 
-      const endTargetEl = zivanEl || aquaEl || projEl || ideaEl || capEl
+      const endTargetEl = aboutEl || zivanEl || aquaEl || projEl || ideaEl || capEl
       const endTriggerPos =
-        zivanEl || aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
+        aboutEl || zivanEl || aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
 
       const tl = gsap.timeline({
         onUpdate: emitDraw,
@@ -463,7 +494,14 @@ export const ScrollThread = () => {
         })
       }
       if (zivanEl) {
-        tl.to(anim, { drawnLen: totalLength, duration: d5, ease: 'none' })
+        tl.to(anim, {
+          drawnLen: aboutEl ? zivanEndLen : totalLength,
+          duration: d5,
+          ease: 'none',
+        })
+      }
+      if (aboutEl) {
+        tl.to(anim, { drawnLen: totalLength, duration: d6, ease: 'none' })
       }
 
       ScrollTrigger.refresh()
@@ -491,6 +529,7 @@ export const ScrollThread = () => {
               ideaEndLen,
               projEndLen,
               aquaEndLen,
+              zivanEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
@@ -573,6 +612,7 @@ export const ScrollThread = () => {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            style={{ opacity: 0 }}
           />
           <g ref={tipRef} style={{ opacity: 0 }}>
             <circle r="16" fill="url(#scrollthread-tip-glow)" />

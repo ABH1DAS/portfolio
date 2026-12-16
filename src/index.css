@@ -103,23 +103,15 @@ body {
 
         .hero-text-layer {
             opacity: 0;
-            animation: heroTextReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+            filter: blur(18px);
         }
 
         .hero-thread {
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-            animation: drawHeroThread 3.8s cubic-bezier(0.35, 0, 0.25, 1) 0.75s forwards;
+            opacity: 0;
         }
 
         .hero-thread-dot {
             opacity: 0;
-            transform-box: fill-box;
-            transform-origin: center;
-        }
-
-        .hero-thread-dot-start {
-            animation: threadDotPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
         }
 
         .hero-foot {
@@ -198,6 +190,7 @@ body {
     }
 
     #hero .hero-thread {
+        opacity: 1;
         stroke-dashoffset: 0;
         animation: none;
     }

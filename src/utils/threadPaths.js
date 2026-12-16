@@ -727,3 +727,138 @@ export function buildZivanSegment({
     bottomY: endY,
   }
 }
+
+const ABOUT_FP_FULL_TAIL =
+  'C648.834 38.9167 654.067 117.05 657.667 128.25' +
+  'C662.167 142.25 688.167 152.75 685.167 157.75' +
+  'C682.167 162.75 699.667 164.25 721.167 162.75C742.667 161.25 772.667 164.25 779.667 167.25C786.667 170.25 802.667 178.75 809.667 184.75C816.667 190.75 822.167 198.75 823.667 201.25C825.167 203.75 831.167 215.75 830.667 217.75C830.167 219.75 831.167 232.25 820.667 223.25C810.167 214.25 788.167 190.75 769.167 184.75C750.167 178.75 729.167 173.25 692.667 177.75C656.167 182.25 618.667 208.75 618.167 209.75C617.667 210.75 605.167 225.75 605.167 229.75C605.167 233.75 602.667 238.25 620.167 220.25C637.667 202.25 667.167 193.75 682.667 192.25C698.167 190.75 734.167 189.25 755.167 198.25C776.167 207.25 813.167 229.75 826.167 245.75C839.167 261.75 852.667 281.75 857.167 293.25C861.667 304.75 860.167 321.75 851.667 309.25C843.167 296.75 834.667 271.25 803.167 245.75C771.667 220.25 738.167 199.75 692.667 204.75C656.267 208.75 623.501 230.083 611.667 240.25C605.001 245.917 591.267 258.15 589.667 261.75C587.667 266.25 581.167 282.25 611.667 254.75C642.167 227.25 686.167 220.25 694.667 220.25C703.167 220.25 749.667 225.75 779.667 250.25C809.667 274.75 838.667 309.25 857.167 343.25C871.967 370.45 869.334 385.583 866.167 389.75C864.334 390.917 856.967 384.35 842.167 348.75C823.667 304.25 769.667 255.75 743.667 245.75C717.667 235.75 684.167 225.25 639.167 250.25C594.167 275.25 578.667 304.25 576.667 305.25C574.667 306.25 555.667 348.75 595.667 305.25C635.667 261.75 678.667 254.25 691.167 253.25C703.667 252.25 741.167 250.25 779.667 290.25C818.167 330.25 821.167 336.25 845.667 381.75C870.167 427.25 869.667 445.25 866.167 451.25C862.667 457.25 859.667 458.75 848.667 427.75C837.667 396.75 823.667 360.25 787.167 316.75C750.667 273.25 725.667 269.938 685.167 268.75C644.667 267.562 571.167 346.75 568.167 351.75C565.167 356.75 546.667 399.75 568.167 381.75C589.667 363.75 609.167 332.75 630.667 316.75C652.167 300.75 676.667 289.25 694.667 286.25C712.667 283.25 737.167 289.75 751.167 300.75C765.167 311.75 769.667 316.25 766.667 319.25C763.667 322.25 761.667 322.25 728.167 305.25C694.667 288.25 662.667 322.75 648.667 335.75C634.667 348.75 636.667 354.25 624.167 348.75C611.667 343.25 578.667 396.75 571.167 399.75C563.667 402.75 554.167 415.25 557.167 418.75C560.167 422.25 574.167 421.75 589.667 403.75C605.167 385.75 613.667 363.75 620.167 365.25C626.667 366.75 632.667 366.75 615.667 392.75C598.667 418.75 570.167 436.25 568.167 443.75C566.167 451.25 557.167 497.75 584.167 529.25C611.167 560.75 650.667 533.75 655.667 529.25C660.667 524.75 716.167 467.75 716.167 451.25C716.167 434.75 722.667 415.25 710.167 414.75C697.667 414.25 708.667 428.75 705.167 443.75C701.667 458.75 667.167 498.25 653.167 507.75C639.167 517.25 619.167 524.25 615.667 523.75C612.167 523.25 600.167 520.75 613.667 507.75C627.167 494.75 666.167 491.75 679.167 457.25C692.167 422.75 685.167 403.75 699.167 395.25C713.167 386.75 726.167 390.75 729.667 404.75C733.167 418.75 733.167 459.75 720.667 474.75C708.167 489.75 706.667 505.75 720.667 500.25C734.667 494.75 749.167 448.75 747.667 427.75C746.167 406.75 738.667 383.75 723.667 373.75C708.667 363.75 691.167 379.75 685.167 386.25C679.167 392.75 673.167 418.75 668.167 431.25C663.167 443.75 654.167 456.75 645.667 465.75C637.167 474.75 615.667 492.75 605.667 492.25C595.667 491.75 593.667 486.75 601.667 478.75C609.667 470.75 645.167 447.75 653.167 414.75C661.167 381.75 687.667 353.75 708.667 352.75C729.667 351.75 751.167 371.75 755.667 399.75C760.167 427.75 757.667 471.25 747.667 487.75C737.667 504.25 724.667 519.75 716.167 523.75C707.667 527.75 694.667 524.75 668.167 534.75C641.667 544.75 628.167 553.75 624.167 556.25C620.167 558.75 617.667 572.25 636.667 565.75C655.667 559.25 679.167 544.75 694.667 544.75C710.167 544.75 730.167 537.75 740.667 529.25C751.167 520.75 769.667 496.25 772.167 463.75C774.667 431.25 773.667 391.25 755.667 361.75C737.667 332.25 705.167 328.25 679.167 346.75C653.167 365.25 647.667 399.75 636.667 414.75C625.667 429.75 609.667 459.75 595.667 461.75C581.667 463.75 578.667 463.25 584.167 451.25C589.667 439.25 598.667 445.75 620.167 409.75C641.667 373.75 657.667 329.25 688.167 324.25C718.667 319.25 739.167 321.25 755.667 343.25C772.167 365.25 798.667 421.25 790.167 470.25C781.667 519.25 768.167 542.75 733.667 554.25C699.167 565.75 660.667 568.25 653.167 575.25C645.667 582.25 631.167 594.75 661.167 592.25C691.167 589.75 739.667 574.75 747.667 569.25C755.667 563.75 797.167 529.75 799.667 497.75C802.167 465.75 801.167 449.25 803.667 448.25C806.167 447.25 805.667 445.25 809.167 451.25C812.667 457.25 819.167 498.25 814.167 512.25C809.167 526.25 786.167 556.25 775.667 565.75C765.167 575.25 773.667 587.25 783.167 579.75C792.667 572.25 826.667 536.75 829.667 507.75C832.667 478.75 831.167 462.25 823.667 448.25C816.167 434.25 799.667 401.75 799.667 397.25C799.667 392.75 772.167 345.75 772.167 340.75C772.167 335.75 772.167 324.75 783.167 335.75C794.167 346.75 829.667 426.25 831.167 428.75C832.667 431.25 849.167 462.75 845.667 497.75C842.167 532.75 822.167 560.75 809.167 573.25C796.167 585.75 762.167 600.75 720.667 611.25' +
+  'C679.167 621.75 457.167 688.75 386.667 809.25C316.167 929.75 168.167 926.25 134.167 926.25C100.167 926.25 15.6672 950.25 5.66721 992.25C-2.33279 1025.85 2.33388 1040.25 5.66721 1043.25'
+
+const ABOUT_FP_ENTRY_SLICE = ABOUT_FP_FULL_TAIL.slice(
+  0,
+  ABOUT_FP_FULL_TAIL.indexOf('C662.167')
+)
+
+const ABOUT_FP_WHORL_SLICE = ABOUT_FP_FULL_TAIL.slice(
+  ABOUT_FP_FULL_TAIL.indexOf('C662.167'),
+  ABOUT_FP_FULL_TAIL.indexOf('C679.167 621.75')
+)
+
+const ABOUT_FP_EXIT_SLICE = ABOUT_FP_FULL_TAIL.slice(
+  ABOUT_FP_FULL_TAIL.indexOf('C679.167 621.75')
+)
+
+/**
+ * Builds the continuous ScrollThread path segment for the About section (`#about`),
+ * connecting from `Zivan`'s exit seam into the user's anatomical red fingerprint SVG
+ * and sweeping down-left through the bottom row.
+ */
+export function buildAboutSegment({
+  seamX,
+  topY,
+  width,
+  height,
+  parentLeft,
+  parentTop,
+  isDesktop,
+  stageEl,
+}) {
+  const endY = topY + height
+  const sx = width / 1440
+
+  if (isDesktop) {
+    // Keep the main fingerprint uniformly scaled (no X/Y stretching) while letting
+    // only the entry stem and exit sweep adapt cleanly to the section bounds.
+    const fpScale = Math.min(sx, height / 1025)
+    const fpCx = seamX + (713 - 646.667) * sx
+    const fpCy = topY + (372 / 1025) * height
+
+    const mapFpX = (x) => fpCx + (x - 713) * fpScale
+    const mapFpY = (y) => fpCy + (y - 372) * fpScale
+
+    const crownJoinX = mapFpX(657.667)
+    const crownJoinY = mapFpY(128.25)
+    const bottomJoinX = mapFpX(720.667)
+    const bottomJoinY = mapFpY(611.25)
+    const exitX = seamX + (5.66721 - 646.667) * sx
+    const exitY = endY - 2
+
+    const mapEntryX = (x) =>
+      seamX + ((x - 646.667) / (657.667 - 646.667)) * (crownJoinX - seamX)
+    const mapEntryY = (y) =>
+      topY + ((y - 1.25) / (128.25 - 1.25)) * (crownJoinY - topY)
+
+    const mapExitX = (x) =>
+      bottomJoinX + ((x - 720.667) / (5.66721 - 720.667)) * (exitX - bottomJoinX)
+    const mapExitY = (y) =>
+      bottomJoinY + ((y - 611.25) / (1043.25 - 611.25)) * (exitY - bottomJoinY)
+
+    return {
+      cmds:
+        transformProjectsSubpath(ABOUT_FP_ENTRY_SLICE, mapEntryX, mapEntryY) +
+        transformProjectsSubpath(ABOUT_FP_WHORL_SLICE, mapFpX, mapFpY) +
+        transformProjectsSubpath(ABOUT_FP_EXIT_SLICE, mapExitX, mapExitY),
+      bottomX: exitX,
+      bottomY: exitY,
+    }
+  }
+
+  // Tablet / mobile: fit the exact whorl slice uniformly inside `[data-about-fingerprint]`
+  const stageRect = stageEl?.getBoundingClientRect()
+  const box = stageRect
+    ? {
+        cx: stageRect.left - parentLeft + stageRect.width * 0.5,
+        cy: stageRect.top - parentTop + stageRect.height * 0.5,
+        w: stageRect.width,
+        h: stageRect.height,
+      }
+    : {
+        cx: width * 0.5,
+        cy: topY + height * 0.52,
+        w: width - 48,
+        h: 290,
+      }
+
+  const fitScale = Math.min((box.w - 32) / 326, (box.h - 24) / 486)
+  const mapX = (x) => box.cx + (x - 713) * fitScale
+  const mapY = (y) => box.cy + (y - 372) * fitScale
+
+  const crownJoinX = mapX(657.667)
+  const crownJoinY = mapY(128.25)
+  const bottomJoinX = mapX(720.667)
+  const bottomJoinY = mapY(611.25)
+  const rightLaneX = Math.max(seamX, width - 22)
+  const exitX = Math.round(width * 0.52)
+
+  const stageTopY = box.cy - box.h * 0.5
+  const preCrownY = Math.max(topY + 96, crownJoinY - 22 * fitScale)
+  const laneTurnY = Math.min(preCrownY - 12, Math.max(topY + 120, stageTopY - 8))
+  const entryCmds = catmullRomSegments(
+    [
+      { x: seamX, y: topY },
+      { x: rightLaneX, y: laneTurnY },
+      { x: Math.min(rightLaneX, crownJoinX + 78 * fitScale), y: preCrownY },
+      { x: mapX(646.667), y: crownJoinY - 34 * fitScale },
+      { x: crownJoinX, y: crownJoinY },
+    ],
+    true,
+    false
+  )
+  const whorlCmds = transformProjectsSubpath(ABOUT_FP_WHORL_SLICE, mapX, mapY)
+  const exitCmds = catmullRomSegments(
+    [
+      { x: bottomJoinX, y: bottomJoinY },
+      { x: mapX(605), y: mapY(656) },
+      { x: exitX + (bottomJoinX - exitX) * 0.35, y: bottomJoinY + (endY - bottomJoinY) * 0.52 },
+      { x: exitX, y: endY - 2 },
+    ],
+    false,
+    true
+  )
+
+  return {
+    cmds: `${entryCmds}${whorlCmds}${exitCmds}`,
+    bottomX: exitX,
+    bottomY: endY - 2,
+  }
+}

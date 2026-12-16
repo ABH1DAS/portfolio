@@ -1,0 +1,41 @@
+.stroke-text {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.stroke-text--hover {
+  cursor: pointer;
+}
+
+.stroke-text__svg {
+  display: block;
+  width: 100%;
+  max-width: var(--stroke-text-width, 600px);
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.stroke-text--left .stroke-text__svg {
+  margin: 0;
+}
+
+.stroke-text__stroke {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.stroke-text__fill {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.stroke-text__fill::selection,
+.stroke-text__fill tspan::selection {
+  background: rgba(255, 29, 34, 0.35);
+}

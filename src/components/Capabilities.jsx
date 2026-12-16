@@ -100,7 +100,7 @@ function findPathLengthAtY(pathEl, maxLength, targetY) {
 function TimelineRow({ timeline }) {
   const { label, labelWidth, items } = timeline
   const [firstItem, secondItem] = items
-  const rowBottomPad = Math.max(24, timeline.height - timeline.markerY - 11)
+  const rowBottomPad = Math.max(18, timeline.height - timeline.markerY - 22)
   const labelOffsetFromLine = timeline.lineY - timeline.labelY
 
   return (
@@ -148,7 +148,7 @@ function TimelineRow({ timeline }) {
                   '--marker-offset': desktop(item.markerX - item.textX),
                 }}
               >
-                <div className="relative flex w-full flex-col justify-between py-1.5 text-left min-[600px]:py-0 min-[600px]:pb-8 min-[880px]:pb-[max(26px,calc(28*var(--u)))]">
+                <div className="relative flex w-full flex-col justify-between py-1.5 text-left min-[600px]:py-0 min-[600px]:pb-11 min-[880px]:pb-[max(44px,calc(46*var(--u)))]">
                   <span data-capability-copy className="block">
                     <span
                       data-capability-title
@@ -329,19 +329,19 @@ export default function Capabilities() {
         gsap.set(markerDots, { opacity: 0, scale: 0, transformOrigin: 'center center' })
 
         const tl = gsap.timeline({ paused: true })
-        tl.to(lineEl, { scaleX: 1, duration: 1.05, ease: 'power2.out' }, 0).to(
+        tl.to(lineEl, { scaleX: 1, duration: 0.68, ease: 'power3.out' }, 0).to(
           labelEl,
-          { opacity: 1, filter: 'blur(0px)', duration: 0.75, ease: 'power2.out' },
+          { opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out' },
           0
         )
 
         titleEls.forEach((titleEl, idx) => {
           const descEl = descEls[idx]
           const itemDots = markerDots.slice(idx * 2, idx * 2 + 2)
-          const at = 0.1 + idx * 0.34
+          const at = 0.05 + idx * 0.18
           tl.to(
             itemDots,
-            { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' },
+            { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' },
             at
           ).to(
             titleEl,
@@ -350,8 +350,8 @@ export default function Capabilities() {
               x: 0,
               y: 0,
               filter: 'blur(0px)',
-              duration: 0.85,
-              ease: 'power2.out',
+              duration: 0.52,
+              ease: 'power3.out',
             },
             at
           )
@@ -363,10 +363,10 @@ export default function Capabilities() {
                 x: 0,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 0.9,
-                ease: 'power2.out',
+                duration: 0.55,
+                ease: 'power3.out',
               },
-              at + 0.22
+              at + 0.1
             )
           }
         })
@@ -399,11 +399,11 @@ export default function Capabilities() {
 
           const tl = gsap.timeline({ paused: true })
           if (idx === 0 && labelEl) {
-            tl.to(labelEl, { opacity: 1, filter: 'blur(0px)', duration: 0.7, ease: 'power2.out' }, 0)
+            tl.to(labelEl, { opacity: 1, filter: 'blur(0px)', duration: 0.48, ease: 'power3.out' }, 0)
           }
           tl.to(
             itemDots,
-            { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)' },
+            { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.6)' },
             0
           )
           if (titleEl) {
@@ -414,8 +414,8 @@ export default function Capabilities() {
                 x: 0,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 0.8,
-                ease: 'power2.out',
+                duration: 0.5,
+                ease: 'power3.out',
               },
               0
             )
@@ -428,10 +428,10 @@ export default function Capabilities() {
                 x: 0,
                 y: 0,
                 filter: 'blur(0px)',
-                duration: 0.85,
-                ease: 'power2.out',
+                duration: 0.52,
+                ease: 'power3.out',
               },
-              0.2
+              0.1
             )
           }
 
@@ -480,7 +480,7 @@ export default function Capabilities() {
               </span>
             </span>
           </h1>
-          <div className="mt-10 grid gap-9 min-[600px]:mt-12 min-[600px]:gap-10 min-[880px]:mt-[min(6dvh,calc(72*var(--v)))] min-[880px]:block">
+          <div className="mt-10 grid gap-9 min-[600px]:mt-12 min-[600px]:gap-10 min-[880px]:mt-[min(4.5dvh,calc(54*var(--v)))] min-[880px]:block">
             {timelines.map((timeline) => (
               <TimelineRow key={timeline.label} timeline={timeline} />
             ))}

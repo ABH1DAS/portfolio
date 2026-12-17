@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -46,6 +47,7 @@ export default function Idea() {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const headlineEl = ideaEl.querySelector('h2')
       const headlineLines = Array.from(ideaEl.querySelectorAll('[data-idea-line]'))
       const stageCards = {
@@ -54,7 +56,7 @@ export default function Idea() {
         ship: ideaEl.querySelector('[data-idea-stage="ship"]'),
       }
 
-      gsap.set(headlineLines, { opacity: 0, y: 30, filter: 'blur(22px)' })
+      gsap.set(headlineLines, { opacity: 0, y: 30, ...blurProps(mobilePerf, 22) })
 
       const stageTls = {}
       Object.entries(stageCards).forEach(([key, card]) => {
@@ -63,23 +65,23 @@ export default function Idea() {
         const subtext = card.querySelector('p')
         const tl = gsap.timeline({ paused: true })
         if (heading) {
-          gsap.set(heading, { opacity: 0, y: 18, filter: 'blur(18px)' })
+          gsap.set(heading, { opacity: 0, y: 18, ...blurProps(mobilePerf, 18) })
           tl.to(heading, {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             duration: 0.95,
             ease: 'power3.out',
           })
         }
         if (subtext) {
-          gsap.set(subtext, { opacity: 0, y: 16, filter: 'blur(16px)' })
+          gsap.set(subtext, { opacity: 0, y: 16, ...blurProps(mobilePerf, 16) })
           tl.to(
             subtext,
             {
               opacity: 1,
               y: 0,
-              filter: 'blur(0px)',
+              ...blurProps(mobilePerf, 0),
               duration: 0.95,
               ease: 'power3.out',
             },
@@ -119,7 +121,7 @@ export default function Idea() {
       const headlineTl = gsap.timeline({ paused: true }).to(headlineLines, {
         opacity: 1,
         y: 0,
-        filter: 'blur(0px)',
+        ...blurProps(mobilePerf, 0),
         duration: 1.05,
         ease: 'power2.out',
         stagger: 0.2,
@@ -182,7 +184,10 @@ export default function Idea() {
         })
       }
 
+      let lastWidth = window.innerWidth
       const handleInvalidate = () => {
+        if (isMobilePerfDevice() && Math.abs(window.innerWidth - lastWidth) < 2) return
+        lastWidth = window.innerWidth
         cachedPathData = ''
       }
 

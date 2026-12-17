@@ -83,7 +83,7 @@ body {
 
     /* hero */
     #hero {
-        @apply relative z-10 flex min-h-dvh w-full flex-col justify-between;
+        @apply relative z-10 flex min-h-svh min-[880px]:min-h-dvh w-full flex-col justify-between;
         padding-top: clamp(2.25rem, 3.5vw, 3.5rem);
 
         .hero-bg-threads {

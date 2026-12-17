@@ -5,6 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { CustomEase } from 'gsap/CustomEase';
 import Threads from './Threads';
+import { isMobilePerfDevice } from '../utils/motionConfig';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrollSmoother, CustomEase);
 
@@ -42,6 +43,7 @@ const Hero = () => {
     };
 
     const lockScroll = () => {
+      if (isMobilePerfDevice()) return;
       ScrollSmoother.get()?.scrollTop(0);
       ScrollSmoother.get()?.paused(true);
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -89,10 +91,11 @@ const Hero = () => {
       const threadDot = heroEl.querySelector('.hero-thread-dot-start');
       const threadPath = heroEl.querySelector('.hero-thread');
 
+      const mobilePerf = isMobilePerfDevice();
       lockScroll();
 
       if (textLayer) {
-        gsap.set(textLayer, { opacity: 0, filter: 'blur(18px)' });
+        gsap.set(textLayer, { opacity: 0, filter: mobilePerf ? 'none' : 'blur(18px)' });
       }
       if (threadDot) {
         gsap.set(threadDot, { opacity: 0, attr: { r: 0 } });
@@ -107,7 +110,7 @@ const Hero = () => {
       }
       gsap.set([introRef.current, scrollCueRef.current], { opacity: 0 });
 
-      const fallbackTimer = gsap.delayedCall(5.2, unlockScroll);
+      const fallbackTimer = gsap.delayedCall(mobilePerf ? 3.2 : 5.2, unlockScroll);
 
       const triggerFoot = () => {
         if (cancelled) return;
@@ -124,8 +127,8 @@ const Hero = () => {
           textLayer,
           {
             opacity: 1,
-            filter: 'blur(0px)',
-            duration: 1.2,
+            filter: mobilePerf ? 'none' : 'blur(0px)',
+            duration: mobilePerf ? 0.9 : 1.2,
             ease: HERO_TEXT_EASE,
           },
           0.12
@@ -137,25 +140,25 @@ const Hero = () => {
           {
             opacity: 1,
             attr: { r: 5 },
-            duration: 0.4,
+            duration: 0.35,
             ease: 'power2.inOut',
           },
-          0.45
+          0.35
         );
       }
       if (threadPath) {
-        heroTl.set(threadPath, { opacity: 1 }, 0.55);
+        heroTl.set(threadPath, { opacity: 1 }, 0.45);
         heroTl.to(
           threadPath,
           {
             strokeDashoffset: 0,
-            duration: 3.6,
+            duration: mobilePerf ? 2.4 : 3.6,
             ease: HERO_THREAD_EASE,
           },
-          0.55
+          0.45
         );
       }
-      heroTl.call(triggerFoot, [], 3.15);
+      heroTl.call(triggerFoot, [], mobilePerf ? 1.8 : 3.15);
 
       const fontsReady = document.fonts?.ready ?? Promise.resolve();
       const fontTimeout = new Promise((resolve) => setTimeout(resolve, 400));
@@ -239,7 +242,7 @@ const Hero = () => {
           taper={0.85}
           brightness={0.95}
           parting={0.15}
-          enableMouseInteraction={true}
+          enableMouseInteraction={!isMobilePerfDevice()}
           fade={0.12}
           opacity={0.24}
           seed={3}

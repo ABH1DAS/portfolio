@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { buildMorphedContactPath } from '../utils/threadPaths'
+import { isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -317,6 +318,21 @@ export const Contact = () => {
   const [isDragging, setIsDragging] = useState(false)
   const [isUntangling, setIsUntangling] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return undefined
+    }
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { threshold: 0.02 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     stateFlagsRef.current = { anchorReached, isDragging, isUntangling, modalOpen }
@@ -336,6 +352,8 @@ export const Contact = () => {
       tangledSegs: meta.localSegs,
       untangledSegs: meta.untangledLocalSegs,
       tailWeights: meta.tailWeights,
+      staticPrefixCmd: meta.staticPrefixCmd,
+      flexStartIdx: meta.flexStartIdx,
       untangleT: untangle,
       pullDx,
       pullDy,
@@ -359,9 +377,9 @@ export const Contact = () => {
     if (overlayVisible) syncVisuals()
   }, [overlayVisible, notifyScrollThread, syncVisuals])
 
-  // Gentle pendulum wave along only the loose ~3cm tail end once anchor is reached
+  // Gentle pendulum wave along only the loose ~3cm tail end once anchor is reached and section is visible
   useEffect(() => {
-    if (!overlayVisible) return undefined
+    if (!overlayVisible || !inView) return undefined
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -375,7 +393,9 @@ export const Contact = () => {
       return undefined
     }
 
+    const mobilePerf = isMobilePerfDevice()
     const startTime = gsap.ticker.time
+    let lastWaveTick = 0
     const tick = (time) => {
       const { isDragging: dragging, isUntangling: untangling, modalOpen: open } =
         stateFlagsRef.current
@@ -385,6 +405,8 @@ export const Contact = () => {
         syncVisuals()
         return
       }
+      if (mobilePerf && time - lastWaveTick < 0.032) return
+      lastWaveTick = time
 
       const ramp = Math.min(1, Math.max(0, (time - startTime) / 0.65))
       const ampScale = (open ? 0.45 : 1) * ramp * ramp * (3 - 2 * ramp)
@@ -400,7 +422,7 @@ export const Contact = () => {
       morph.waveDx = 0
       morph.waveDy = 0
     }
-  }, [overlayVisible, syncVisuals])
+  }, [overlayVisible, inView, syncVisuals])
 
   useEffect(() => {
     const handleDraw = (event) => {
@@ -413,8 +435,10 @@ export const Contact = () => {
 
       if (meta) {
         const reached = detail.drawnLen >= detail.totalLength - 6
-        setAnchorReached((prev) => (prev === reached ? prev : reached))
-        syncVisuals()
+        setAnchorReached((prev) => {
+          if (prev !== reached && reached) syncVisuals()
+          return prev === reached ? prev : reached
+        })
       } else {
         setAnchorReached(false)
       }
@@ -434,6 +458,7 @@ export const Contact = () => {
 
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const shiftLines = Array.from(el.querySelectorAll('[data-contact-shift]'))
       const headingEls = Array.from(el.querySelectorAll('[data-contact-line]'))
       const ctaEl = el.querySelector('[data-contact-cta]')
@@ -464,15 +489,25 @@ export const Contact = () => {
         )
       })
 
-      gsap.set(headingEls, { opacity: 0, y: 28, filter: 'blur(20px)' })
-      if (ctaEl) gsap.set(ctaEl, { opacity: 0, y: 14, filter: 'blur(6px)' })
+      gsap.set(headingEls, {
+        opacity: 0,
+        y: 28,
+        ...(mobilePerf ? {} : { filter: 'blur(20px)' }),
+      })
+      if (ctaEl) {
+        gsap.set(ctaEl, {
+          opacity: 0,
+          y: 14,
+          ...(mobilePerf ? {} : { filter: 'blur(6px)' }),
+        })
+      }
 
       const tl = gsap.timeline({ paused: true })
       if (headingEls.length) {
         tl.to(headingEls, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...(mobilePerf ? {} : { filter: 'blur(0px)' }),
           duration: 1.0,
           stagger: 0.18,
           ease: 'power2.out',
@@ -484,7 +519,7 @@ export const Contact = () => {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...(mobilePerf ? {} : { filter: 'blur(0px)' }),
             duration: 0.55,
             ease: 'power2.out',
           },
@@ -671,7 +706,7 @@ export const Contact = () => {
       <svg
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        shapeRendering="geometricPrecision"
+        shapeRendering={isMobilePerfDevice() ? 'auto' : 'geometricPrecision'}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-[6] size-full overflow-visible transition-opacity duration-75 ${
           overlayVisible ? 'opacity-100' : 'opacity-0'

@@ -1151,6 +1151,8 @@ export function buildMorphedContactPath({
   tangledSegs,
   untangledSegs,
   tailWeights,
+  staticPrefixCmd,
+  flexStartIdx = 0,
   untangleT,
   pullDx = 0,
   pullDy = 0,
@@ -1165,10 +1167,12 @@ export function buildMorphedContactPath({
   const t = clamp01(untangleT)
 
   const spread = 0.24
-  let d = `M${fmt(startPt.x)} ${fmt(startPt.y)}`
-  let lastEnd = startPt
+  const startFrom = t === 0 && staticPrefixCmd ? flexStartIdx : 0
+  let d =
+    startFrom > 0 ? staticPrefixCmd : `M${fmt(startPt.x)} ${fmt(startPt.y)}`
+  let lastEnd = startFrom > 0 ? tangledSegs[startFrom - 1].end : startPt
 
-  for (let i = 0; i < n; i += 1) {
+  for (let i = startFrom; i < n; i += 1) {
     const tang = tangledSegs[i]
     const unt = untangledSegs[i]
     const tw = tailWeights[i] ?? { w1: 0, w2: 0, wEnd: 0 }
@@ -1178,9 +1182,9 @@ export function buildMorphedContactPath({
     const tOut = smoothstep(clamp01(t * (1 + spread) - (1 - fracPrev) * spread))
     const tIn = smoothstep(clamp01(t * (1 + spread) - (1 - fracCurr) * spread))
 
-    const cp1 = lerpPt(tang.cp1, unt.cp1, tOut)
-    const cp2 = lerpPt(tang.cp2, unt.cp2, tIn)
-    const end = lerpPt(tang.end, unt.end, tIn)
+    const cp1 = t > 0 ? lerpPt(tang.cp1, unt.cp1, tOut) : { x: tang.cp1.x, y: tang.cp1.y }
+    const cp2 = t > 0 ? lerpPt(tang.cp2, unt.cp2, tIn) : { x: tang.cp2.x, y: tang.cp2.y }
+    const end = t > 0 ? lerpPt(tang.end, unt.end, tIn) : { x: tang.end.x, y: tang.end.y }
 
     // Only the trailing ~3cm tail moves with pull & ambient wave while loops stay anchored.
     const dxTail = pullDx + waveDx
@@ -1343,6 +1347,14 @@ export function buildContactSegment({
     localSegs,
     flexSpanPx
   )
+  const foundFlex = tailWeights.findIndex(
+    (w) => w.w1 > 0.001 || w.w2 > 0.001 || w.wEnd > 0.001
+  )
+  const flexStartIdx = foundFlex >= 0 ? foundFlex : localSegs.length
+  const staticPrefixCmd =
+    `M${fmt(localStartPt.x)} ${fmt(localStartPt.y)}` +
+    serializeCubics(localSegs.slice(0, flexStartIdx))
+
   const untangledLocalSegs = buildUntangledCubics(
     localStartPt,
     toLocalPt(untangleControl.cp1),
@@ -1361,6 +1373,8 @@ export function buildContactSegment({
       localSegs,
       untangledLocalSegs,
       tailWeights,
+      flexStartIdx,
+      staticPrefixCmd,
     },
   }
 }

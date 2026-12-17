@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import StrokeText from './StrokeText'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -205,6 +206,7 @@ export const About = () => {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const kickerEl = el.querySelector('[data-about-kicker]')
       const shiftLines = Array.from(el.querySelectorAll('[data-about-shift]'))
       const headlineEls = Array.from(el.querySelectorAll('[data-about-headline-line]'))
@@ -240,20 +242,20 @@ export const About = () => {
         )
       })
 
-      if (kickerEl) gsap.set(kickerEl, { opacity: 0, y: 12, filter: 'blur(6px)' })
-      if (headlineEls.length) gsap.set(headlineEls, { opacity: 0, y: 24, filter: 'blur(14px)' })
-      if (bioEls.length) gsap.set(bioEls, { opacity: 0, y: 12, filter: 'blur(7px)' })
+      if (kickerEl) gsap.set(kickerEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 6) })
+      if (headlineEls.length) gsap.set(headlineEls, { opacity: 0, y: 24, ...blurProps(mobilePerf, 14) })
+      if (bioEls.length) gsap.set(bioEls, { opacity: 0, y: 12, ...blurProps(mobilePerf, 7) })
       if (identityEl) gsap.set(identityEl, { opacity: 0, y: 12 })
-      if (skillsHeaderEl) gsap.set(skillsHeaderEl, { opacity: 0, y: 10, filter: 'blur(6px)' })
-      if (skillEls.length) gsap.set(skillEls, { opacity: 0, y: 10, filter: 'blur(6px)' })
-      if (cardEls.length) gsap.set(cardEls, { opacity: 0, y: 16, filter: 'blur(8px)' })
+      if (skillsHeaderEl) gsap.set(skillsHeaderEl, { opacity: 0, y: 10, ...blurProps(mobilePerf, 6) })
+      if (skillEls.length) gsap.set(skillEls, { opacity: 0, y: 10, ...blurProps(mobilePerf, 6) })
+      if (cardEls.length) gsap.set(cardEls, { opacity: 0, y: 16, ...blurProps(mobilePerf, 8) })
 
       const introTl = gsap.timeline({ paused: true })
       if (kickerEl) {
         introTl.to(kickerEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.6,
           ease: 'power2.out',
         })
@@ -264,7 +266,7 @@ export const About = () => {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             duration: 0.95,
             stagger: 0.18,
             ease: 'power2.out',
@@ -278,7 +280,7 @@ export const About = () => {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             duration: 0.65,
             stagger: 0.12,
             ease: 'power2.out',
@@ -307,7 +309,7 @@ export const About = () => {
         skillsTl.to(skillsHeaderEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.55,
           ease: 'power2.out',
         })
@@ -318,7 +320,7 @@ export const About = () => {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             clearProps: 'transform,filter',
             duration: 0.48,
             stagger: 0.055,
@@ -333,7 +335,7 @@ export const About = () => {
         cardsTl.to(cardEls, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.62,
           stagger: 0.14,
           ease: 'power2.out',

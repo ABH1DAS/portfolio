@@ -10,6 +10,7 @@ import {
   buildProjectsSegment,
   buildZivanSegment,
 } from '../utils/threadPaths'
+import { isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.clearScrollMemory('manual')
@@ -35,6 +36,7 @@ export const ScrollThread = () => {
   const contactUntanglingRef = useRef(false)
   const latestEmitRef = useRef(null)
   const [threadState, setThreadState] = useState(null)
+  const [liteMode, setLiteMode] = useState(() => isMobilePerfDevice())
 
   useEffect(() => {
     const handleUntangleToggle = (event) => {
@@ -346,7 +348,22 @@ export const ScrollThread = () => {
 
     updatePath()
 
-    const ro = new ResizeObserver(updatePath)
+    let lastWidth = window.innerWidth
+    let rafId = 0
+    const scheduleUpdate = (force = false) => {
+      const currWidth = window.innerWidth
+      if (!force && isMobilePerfDevice() && Math.abs(currWidth - lastWidth) < 2) return
+      lastWidth = currWidth
+      setLiteMode(isMobilePerfDevice())
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        updatePath()
+      })
+    }
+
+    const onResize = () => scheduleUpdate(false)
+    const ro = new ResizeObserver(() => scheduleUpdate(false))
     if (wrapperRef.current?.offsetParent) {
       ro.observe(wrapperRef.current.offsetParent)
     }
@@ -357,12 +374,13 @@ export const ScrollThread = () => {
       }
     )
 
-    window.addEventListener('resize', updatePath)
-    document.fonts?.ready?.then(updatePath)
+    window.addEventListener('resize', onResize)
+    document.fonts?.ready?.then(() => scheduleUpdate(true))
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId)
       ro.disconnect()
-      window.removeEventListener('resize', updatePath)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 
@@ -384,6 +402,26 @@ export const ScrollThread = () => {
     if (!pathEl || !heroEl || !capEl || !threadState?.d) return
 
     const totalLength = pathEl.getTotalLength()
+    const SAMPLES = 360
+    const lut = new Float32Array((SAMPLES + 1) * 2)
+    for (let i = 0; i <= SAMPLES; i += 1) {
+      const pt = pathEl.getPointAtLength((totalLength * i) / SAMPLES)
+      lut[i * 2] = pt.x
+      lut[i * 2 + 1] = pt.y
+    }
+    const samplePoint = (len) => {
+      const clamped = len < 0 ? 0 : len > totalLength ? totalLength : len
+      const f = totalLength > 0 ? (clamped / totalLength) * SAMPLES : 0
+      const idx = Math.min(SAMPLES - 1, Math.floor(f))
+      const frac = f - idx
+      const i0 = idx * 2
+      const i1 = (idx + 1) * 2
+      return {
+        x: lut[i0] + (lut[i1] - lut[i0]) * frac,
+        y: lut[i0 + 1] + (lut[i1 + 1] - lut[i0 + 1]) * frac,
+      }
+    }
+
     const {
       capEndLen,
       ideaEndLen,
@@ -417,10 +455,7 @@ export const ScrollThread = () => {
           : 1
         const tipFade =
           handOffActive && rawDrawnLen > aboutEndLen - 1 ? 0 : edgeFade * tailEndFade
-        const tipPt =
-          tipFade > 0.01
-            ? pathEl.getPointAtLength(Math.min(totalLength, effectiveDrawnLen))
-            : null
+        const tipPt = tipFade > 0.01 ? samplePoint(effectiveDrawnLen) : null
 
         pathEl.style.strokeDashoffset = String(offset)
         pathEl.style.opacity = visibleOpacity
@@ -649,48 +684,52 @@ export const ScrollThread = () => {
         <svg
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          shapeRendering="geometricPrecision"
+          shapeRendering={liteMode ? 'auto' : 'geometricPrecision'}
           className="absolute inset-0 size-full overflow-visible"
         >
-          <defs>
-            <radialGradient id="scrollthread-tip-glow">
-              <stop offset="0%" stopColor="#FF1D22" stopOpacity="0.6" />
-              <stop offset="50%" stopColor="#FF1D22" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#FF1D22" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="scrollthread-tail-fade">
-              <stop offset="0%" stopColor="white" stopOpacity="1" />
-              <stop offset="35%" stopColor="white" stopOpacity="0.55" />
-              <stop offset="70%" stopColor="white" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="white" stopOpacity="0" />
-            </radialGradient>
-            <mask
-              id="scrollthread-tail-mask"
-              maskUnits="userSpaceOnUse"
-              x="-500"
-              y="-500"
-              width="6000"
-              height="12000"
-            >
-              <circle
-                ref={glowMaskCircleRef}
-                r="125"
-                fill="url(#scrollthread-tail-fade)"
-              />
-            </mask>
-          </defs>
-          <g ref={glowGroupRef} mask="url(#scrollthread-tail-mask)" style={{ opacity: 0 }}>
-            <path
-              ref={glowPathRef}
-              d={threadState.d}
-              stroke="#FF3B3F"
-              strokeOpacity="0.7"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ filter: 'drop-shadow(0 0 6px rgba(255, 29, 34, 0.85))' }}
-            />
-          </g>
+          {!liteMode && (
+            <>
+              <defs>
+                <radialGradient id="scrollthread-tip-glow">
+                  <stop offset="0%" stopColor="#FF1D22" stopOpacity="0.6" />
+                  <stop offset="50%" stopColor="#FF1D22" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#FF1D22" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="scrollthread-tail-fade">
+                  <stop offset="0%" stopColor="white" stopOpacity="1" />
+                  <stop offset="35%" stopColor="white" stopOpacity="0.55" />
+                  <stop offset="70%" stopColor="white" stopOpacity="0.15" />
+                  <stop offset="100%" stopColor="white" stopOpacity="0" />
+                </radialGradient>
+                <mask
+                  id="scrollthread-tail-mask"
+                  maskUnits="userSpaceOnUse"
+                  x="-500"
+                  y="-500"
+                  width="6000"
+                  height="12000"
+                >
+                  <circle
+                    ref={glowMaskCircleRef}
+                    r="125"
+                    fill="url(#scrollthread-tail-fade)"
+                  />
+                </mask>
+              </defs>
+              <g ref={glowGroupRef} mask="url(#scrollthread-tail-mask)" style={{ opacity: 0 }}>
+                <path
+                  ref={glowPathRef}
+                  d={threadState.d}
+                  stroke="#FF3B3F"
+                  strokeOpacity="0.7"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ filter: 'drop-shadow(0 0 6px rgba(255, 29, 34, 0.85))' }}
+                />
+              </g>
+            </>
+          )}
           <path
             ref={pathRef}
             d={threadState.d}
@@ -701,7 +740,11 @@ export const ScrollThread = () => {
             style={{ opacity: 0 }}
           />
           <g ref={tipRef} style={{ opacity: 0 }}>
-            <circle r="16" fill="url(#scrollthread-tip-glow)" />
+            <circle
+              r={liteMode ? '11' : '16'}
+              fill={liteMode ? '#FF1D22' : 'url(#scrollthread-tip-glow)'}
+              fillOpacity={liteMode ? '0.16' : undefined}
+            />
             <circle
               r="7.5"
               fill="none"

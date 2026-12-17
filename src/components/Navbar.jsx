@@ -3,6 +3,7 @@ import { navLinks } from '../../constants/index.js';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { isMobilePerfDevice } from '../utils/motionConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,6 +11,7 @@ export const Navbar = () => {
   const navRef = useRef(null);
 
   useGSAP(() => {
+    const mobilePerf = isMobilePerfDevice();
     gsap.fromTo(
       navRef.current,
       {
@@ -19,9 +21,9 @@ export const Navbar = () => {
         borderBottom: '1px solid rgba(239, 236, 228, 0)',
       },
       {
-        backgroundColor: 'rgba(0, 0, 0, 0.35)',
-        backdropFilter: 'blur(5px)',
-        WebkitBackdropFilter: 'blur(5px)',
+        backgroundColor: mobilePerf ? 'rgba(0, 0, 0, 0.82)' : 'rgba(0, 0, 0, 0.35)',
+        backdropFilter: mobilePerf ? 'blur(0px)' : 'blur(5px)',
+        WebkitBackdropFilter: mobilePerf ? 'blur(0px)' : 'blur(5px)',
         borderBottom: '1px solid rgba(239, 236, 228, 0.06)',
         duration: 0.3,
         ease: 'power2.out',

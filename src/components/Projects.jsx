@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -658,6 +659,7 @@ export default function Projects() {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const kickerEl = projEl.querySelector('[data-proj-kicker]')
       const wordmarkEl = projEl.querySelector('[data-proj-wordmark]')
       const footerEl = projEl.querySelector('[data-proj-footer]')
@@ -675,16 +677,16 @@ export default function Projects() {
       }
 
       if (kickerEl) {
-        gsap.set(kickerEl, { opacity: 0, y: 12, filter: 'blur(8px)' })
+        gsap.set(kickerEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 8) })
       }
       if (wordmarkEl) {
-        gsap.set(wordmarkEl, { opacity: 0, y: 20, filter: 'blur(24px)' })
+        gsap.set(wordmarkEl, { opacity: 0, y: 20, ...blurProps(mobilePerf, 24) })
       }
       if (footerLines.length > 0) {
-        gsap.set(footerLines, { opacity: 0, y: 14, filter: 'blur(10px)' })
+        gsap.set(footerLines, { opacity: 0, y: 14, ...blurProps(mobilePerf, 10) })
       }
       if (exploreEl) {
-        gsap.set(exploreEl, { opacity: 0, y: 12, filter: 'blur(8px)' })
+        gsap.set(exploreEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 8) })
       }
 
       const kickerTl = gsap.timeline({ paused: true })
@@ -692,7 +694,7 @@ export default function Projects() {
         kickerTl.to(kickerEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.65,
           ease: 'power2.out',
         })
@@ -710,7 +712,7 @@ export default function Projects() {
         wordmarkTl.to(wordmarkEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 1.05,
           ease: 'power2.out',
         })
@@ -728,7 +730,7 @@ export default function Projects() {
         footerTl.to(footerLines, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.72,
           stagger: 0.24,
           ease: 'power2.out',
@@ -740,7 +742,7 @@ export default function Projects() {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             duration: 0.55,
             ease: 'power2.out',
           },
@@ -878,7 +880,7 @@ export default function Projects() {
               { key: 'resolved', len: ideaEndLen + segSpan * 0.87 },
             ]
           } else {
-            const sampleCount = 140
+            const sampleCount = 64
             cardThresholds = PROJ_CARD_KEYS.map((key, idx) => {
               const ptTarget = projMeta.waypoints[idx]
               if (!ptTarget) return { key, len: ideaEndLen + segSpan * ((idx + 1) / 7) }
@@ -918,7 +920,10 @@ export default function Projects() {
         })
       }
 
+      let lastWidth = window.innerWidth
       const handleInvalidate = () => {
+        if (isMobilePerfDevice() && Math.abs(window.innerWidth - lastWidth) < 2) return
+        lastWidth = window.innerWidth
         cachedPathData = ''
       }
 

@@ -298,6 +298,7 @@ const Threads = ({
       width: 1,
       height: 1,
       segments: 0,
+      isTouchOrNarrow: false,
       colorKey: '',
       color: [1, 1, 1],
       accent: [1, 1, 1],
@@ -347,7 +348,8 @@ const Threads = ({
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
       const isTouchOrNarrow = window.innerWidth < 880 || window.matchMedia('(pointer: coarse)').matches;
-      const baseDpr = Math.min(window.devicePixelRatio || 1, isTouchOrNarrow ? 1.25 : 2);
+      state.isTouchOrNarrow = isTouchOrNarrow;
+      const baseDpr = Math.min(window.devicePixelRatio || 1, isTouchOrNarrow ? 1 : 2);
       const longest = Math.max(width, height) * baseDpr;
       const dpr = longest > MAX_RENDER_DIM ? (baseDpr * MAX_RENDER_DIM) / longest : baseDpr;
       canvas.width = Math.max(1, Math.round(width * dpr));
@@ -359,7 +361,7 @@ const Threads = ({
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      buildStrip(clamp(Math.round(width / 3), 96, 640));
+      buildStrip(isTouchOrNarrow ? clamp(Math.round(width / 6), 48, 120) : clamp(Math.round(width / 3), 96, 640));
       render();
     };
 
@@ -368,6 +370,7 @@ const Threads = ({
       resolveColors(s);
       const w = canvas.width;
       const h = canvas.height;
+      const effectiveLineCount = state.isTouchOrNarrow ? Math.min(s.lineCount, 40) : s.lineCount;
       const radians = (s.angle * Math.PI) / 180;
       const cos = Math.cos(radians);
       const sin = Math.sin(radians);
@@ -393,7 +396,7 @@ const Threads = ({
       gl.uniform1f(lineUniforms.uAmplitude, s.amplitude);
       gl.uniform1f(lineUniforms.uDistance, s.distance);
       gl.uniform2f(lineUniforms.uMouse, mouse[0], mouse[1]);
-      gl.uniform1f(lineUniforms.uCount, s.lineCount);
+      gl.uniform1f(lineUniforms.uCount, effectiveLineCount);
       gl.uniform1f(lineUniforms.uThickness, s.thickness);
       gl.uniform1f(lineUniforms.uSoftness, s.softness);
       gl.uniform1f(lineUniforms.uWaves, s.waves);
@@ -406,7 +409,7 @@ const Threads = ({
       gl.uniform3f(lineUniforms.uColor, state.color[0], state.color[1], state.color[2]);
       gl.uniform3f(lineUniforms.uAccent, state.accent[0], state.accent[1], state.accent[2]);
       gl.bindVertexArray(lineVao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (state.segments + 1) * 2, s.lineCount);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (state.segments + 1) * 2, effectiveLineCount);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, w, h);
@@ -428,6 +431,10 @@ const Threads = ({
     const frame = now => {
       raf = 0;
       if (!alive || !visible || document.hidden) return;
+      if (state.isTouchOrNarrow && last && now - last < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -194,15 +195,16 @@ export default function Capabilities() {
 
     // Headline: line-by-line blurred reveal + opposite left/right shift on scroll
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const revealLines = Array.from(capEl.querySelectorAll('[data-cap-line]'))
       const shiftLines = Array.from(capEl.querySelectorAll('[data-cap-shift]'))
 
-      gsap.set(revealLines, { opacity: 0, y: 26, filter: 'blur(16px)' })
+      gsap.set(revealLines, { opacity: 0, y: 26, ...blurProps(mobilePerf, 16) })
 
       const headlineTl = gsap.timeline({ paused: true }).to(revealLines, {
         opacity: 1,
         y: 0,
-        filter: 'blur(0px)',
+        ...blurProps(mobilePerf, 0),
         duration: 0.95,
         ease: 'power2.out',
         stagger: 0.18,
@@ -297,7 +299,10 @@ export default function Capabilities() {
         })
       }
 
+      let lastWidth = window.innerWidth
       const handleResize = () => {
+        if (isMobilePerfDevice() && Math.abs(window.innerWidth - lastWidth) < 2) return
+        lastWidth = window.innerWidth
         cachedPathData = ''
       }
 
@@ -312,8 +317,9 @@ export default function Capabilities() {
       }
     }
 
-    // Desktop & Tablet (>= 600px): sweep row line horizontally and reveal headings then subheadings with blur
+    // Desktop & Tablet (>= 600px): sweep row line horizontally and reveal headings then subheadings
     mm.add('(min-width: 600px) and (prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const rows = Array.from(capEl.querySelectorAll('[data-capability-row]'))
       const entries = rows.map((rowEl) => {
         const labelEl = rowEl.querySelector('[data-capability-label]')
@@ -322,16 +328,16 @@ export default function Capabilities() {
         const descEls = Array.from(rowEl.querySelectorAll('[data-capability-desc]'))
         const markerDots = Array.from(rowEl.querySelectorAll('[data-capability-marker] > span'))
 
-        gsap.set(labelEl, { opacity: 0, filter: 'blur(12px)' })
+        gsap.set(labelEl, { opacity: 0, ...blurProps(mobilePerf, 12) })
         gsap.set(lineEl, { scaleX: 0, transformOrigin: 'left center' })
-        gsap.set(titleEls, { opacity: 0, x: -18, y: 12, filter: 'blur(14px)' })
-        gsap.set(descEls, { opacity: 0, x: -14, y: 12, filter: 'blur(14px)' })
+        gsap.set(titleEls, { opacity: 0, x: -18, y: 12, ...blurProps(mobilePerf, 14) })
+        gsap.set(descEls, { opacity: 0, x: -14, y: 12, ...blurProps(mobilePerf, 14) })
         gsap.set(markerDots, { opacity: 0, scale: 0, transformOrigin: 'center center' })
 
         const tl = gsap.timeline({ paused: true })
         tl.to(lineEl, { scaleX: 1, duration: 0.68, ease: 'power3.out' }, 0).to(
           labelEl,
-          { opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out' },
+          { opacity: 1, ...blurProps(mobilePerf, 0), duration: 0.5, ease: 'power3.out' },
           0
         )
 
@@ -349,7 +355,7 @@ export default function Capabilities() {
               opacity: 1,
               x: 0,
               y: 0,
-              filter: 'blur(0px)',
+              ...blurProps(mobilePerf, 0),
               duration: 0.52,
               ease: 'power3.out',
             },
@@ -362,7 +368,7 @@ export default function Capabilities() {
                 opacity: 1,
                 x: 0,
                 y: 0,
-                filter: 'blur(0px)',
+                ...blurProps(mobilePerf, 0),
                 duration: 0.55,
                 ease: 'power3.out',
               },
@@ -379,13 +385,14 @@ export default function Capabilities() {
 
     // Mobile (< 600px): reveal each capability heading then subheading cleanly as the vertical thread reaches its marker
     mm.add('(max-width: 599px) and (prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const rows = Array.from(capEl.querySelectorAll('[data-capability-row]'))
       const entries = []
 
       rows.forEach((rowEl) => {
         const labelEl = rowEl.querySelector('[data-capability-label]')
         const items = Array.from(rowEl.querySelectorAll('[data-capability-item]'))
-        if (labelEl) gsap.set(labelEl, { opacity: 0, filter: 'blur(12px)' })
+        if (labelEl) gsap.set(labelEl, { opacity: 0, ...blurProps(mobilePerf, 12) })
 
         items.forEach((itemEl, idx) => {
           const titleEl = itemEl.querySelector('[data-capability-title]')
@@ -393,13 +400,13 @@ export default function Capabilities() {
           const markerEl = itemEl.querySelector('[data-capability-marker]')
           const itemDots = Array.from(itemEl.querySelectorAll('[data-capability-marker] > span'))
 
-          if (titleEl) gsap.set(titleEl, { opacity: 0, x: -14, y: 10, filter: 'blur(14px)' })
-          if (descEl) gsap.set(descEl, { opacity: 0, x: -10, y: 10, filter: 'blur(14px)' })
+          if (titleEl) gsap.set(titleEl, { opacity: 0, x: -14, y: 10, ...blurProps(mobilePerf, 14) })
+          if (descEl) gsap.set(descEl, { opacity: 0, x: -10, y: 10, ...blurProps(mobilePerf, 14) })
           gsap.set(itemDots, { opacity: 0, scale: 0, transformOrigin: 'center center' })
 
           const tl = gsap.timeline({ paused: true })
           if (idx === 0 && labelEl) {
-            tl.to(labelEl, { opacity: 1, filter: 'blur(0px)', duration: 0.48, ease: 'power3.out' }, 0)
+            tl.to(labelEl, { opacity: 1, ...blurProps(mobilePerf, 0), duration: 0.48, ease: 'power3.out' }, 0)
           }
           tl.to(
             itemDots,
@@ -413,7 +420,7 @@ export default function Capabilities() {
                 opacity: 1,
                 x: 0,
                 y: 0,
-                filter: 'blur(0px)',
+                ...blurProps(mobilePerf, 0),
                 duration: 0.5,
                 ease: 'power3.out',
               },
@@ -427,7 +434,7 @@ export default function Capabilities() {
                 opacity: 1,
                 x: 0,
                 y: 0,
-                filter: 'blur(0px)',
+                ...blurProps(mobilePerf, 0),
                 duration: 0.52,
                 ease: 'power3.out',
               },

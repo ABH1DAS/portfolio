@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -794,6 +795,7 @@ export const AquaPulse = () => {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const kickerEl = aquaEl.querySelector('[data-aqua-kicker]')
       const wordmarkEl = aquaEl.querySelector('[data-aqua-wordmark]')
       const footerEl = aquaEl.querySelector('[data-aqua-footer]')
@@ -815,13 +817,13 @@ export const AquaPulse = () => {
       })
 
       if (kickerEl) {
-        gsap.set(kickerEl, { opacity: 0, y: 12, filter: 'blur(6px)' })
+        gsap.set(kickerEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 6) })
       }
       if (wordmarkEl) {
-        gsap.set(wordmarkEl, { opacity: 0, y: 20, filter: 'blur(14px)' })
+        gsap.set(wordmarkEl, { opacity: 0, y: 20, ...blurProps(mobilePerf, 14) })
       }
       if (exploreEl) {
-        gsap.set(exploreEl, { opacity: 0, y: 12, filter: 'blur(8px)' })
+        gsap.set(exploreEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 8) })
       }
 
       const kickerTl = gsap.timeline({ paused: true })
@@ -829,7 +831,7 @@ export const AquaPulse = () => {
         kickerTl.to(kickerEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.7,
           ease: 'power2.out',
         })
@@ -840,7 +842,7 @@ export const AquaPulse = () => {
         wordmarkTl.to(wordmarkEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.95,
           ease: 'power2.out',
         })
@@ -851,7 +853,7 @@ export const AquaPulse = () => {
         footerTl.to(exploreEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.65,
           ease: 'power2.out',
         })
@@ -1072,7 +1074,7 @@ export const AquaPulse = () => {
               { key: 'sos', len: projEndLen + segSpan * 0.84 },
             ]
           } else {
-            const sampleCount = 140
+            const sampleCount = 64
             cardThresholds = AQUA_CARD_KEYS.map((key, idx) => {
               const ptTarget = aquaMeta.waypoints[idx]
               if (!ptTarget) return { key, len: projEndLen + segSpan * ((idx + 1) / 6) }
@@ -1106,7 +1108,10 @@ export const AquaPulse = () => {
         })
       }
 
+      let lastWidth = window.innerWidth
       const handleInvalidate = () => {
+        if (isMobilePerfDevice() && Math.abs(window.innerWidth - lastWidth) < 2) return
+        lastWidth = window.innerWidth
         cachedPathData = ''
       }
 

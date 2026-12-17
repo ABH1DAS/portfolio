@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { blurProps, isMobilePerfDevice } from '../utils/motionConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -735,6 +736,7 @@ export const Zivan = () => {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobilePerf = isMobilePerfDevice()
       const kickerEl = zivanEl.querySelector('[data-zivan-kicker]')
       const summaryLines = Array.from(zivanEl.querySelectorAll('[data-zivan-summary-line]'))
       const wordmarkEl = zivanEl.querySelector('[data-zivan-wordmark]')
@@ -766,20 +768,20 @@ export const Zivan = () => {
         motionEls[key] = zivanEl.querySelector(`[data-zivan-motion="${key}"]`)
       })
 
-      // Scroll-triggered typography blur reveals
-      if (kickerEl) gsap.set(kickerEl, { opacity: 0, y: 12, filter: 'blur(6px)' })
+      // Scroll-triggered typography reveals
+      if (kickerEl) gsap.set(kickerEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 6) })
       if (summaryLines.length > 0) {
-        gsap.set(summaryLines, { opacity: 0, y: 14, filter: 'blur(8px)' })
+        gsap.set(summaryLines, { opacity: 0, y: 14, ...blurProps(mobilePerf, 8) })
       }
-      if (wordmarkEl) gsap.set(wordmarkEl, { opacity: 0, y: 20, filter: 'blur(14px)' })
-      if (exploreEl) gsap.set(exploreEl, { opacity: 0, y: 12, filter: 'blur(8px)' })
+      if (wordmarkEl) gsap.set(wordmarkEl, { opacity: 0, y: 20, ...blurProps(mobilePerf, 14) })
+      if (exploreEl) gsap.set(exploreEl, { opacity: 0, y: 12, ...blurProps(mobilePerf, 8) })
 
       const headerTl = gsap.timeline({ paused: true })
       if (kickerEl) {
         headerTl.to(kickerEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.7,
           ease: 'power2.out',
         })
@@ -790,7 +792,7 @@ export const Zivan = () => {
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
+            ...blurProps(mobilePerf, 0),
             duration: 0.72,
             stagger: 0.2,
             ease: 'power2.out',
@@ -804,7 +806,7 @@ export const Zivan = () => {
         wordmarkTl.to(wordmarkEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.95,
           ease: 'power2.out',
         })
@@ -815,7 +817,7 @@ export const Zivan = () => {
         footerTl.to(exploreEl, {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
+          ...blurProps(mobilePerf, 0),
           duration: 0.65,
           ease: 'power2.out',
         })
@@ -1078,7 +1080,7 @@ export const Zivan = () => {
               { key: 'ambulance', len: aquaEndLen + segSpan * 0.71 },
             ]
           } else {
-            const sampleCount = 140
+            const sampleCount = 64
             cardThresholds = ZIVAN_CARD_KEYS.map((key, idx) => {
               const ptTarget = zivanMeta.waypoints[idx]
               if (!ptTarget) return { key, len: aquaEndLen + segSpan * ((idx + 1) / 6) }
@@ -1152,7 +1154,10 @@ export const Zivan = () => {
         })
       }
 
+      let lastWidth = window.innerWidth
       const handleInvalidate = () => {
+        if (isMobilePerfDevice() && Math.abs(window.innerWidth - lastWidth) < 2) return
+        lastWidth = window.innerWidth
         cachedPathData = ''
       }
 

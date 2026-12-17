@@ -434,10 +434,37 @@ export const Contact = () => {
 
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const shiftLines = Array.from(el.querySelectorAll('[data-contact-shift]'))
       const headingEls = Array.from(el.querySelectorAll('[data-contact-line]'))
       const ctaEl = el.querySelector('[data-contact-cta]')
 
-      gsap.set(headingEls, { opacity: 0, y: 22, filter: 'blur(12px)' })
+      const getShiftAmp = () => {
+        const vw = window.innerWidth
+        if (vw >= 880) return Math.min(34, (30 / 1440) * vw)
+        if (vw >= 600) return 22
+        return 14
+      }
+
+      const shiftTweens = shiftLines.map((lineEl, index) => {
+        const dir = index % 2 === 0 ? -1 : 1
+        return gsap.fromTo(
+          lineEl,
+          { x: () => dir * getShiftAmp() },
+          {
+            x: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+            },
+          }
+        )
+      })
+
+      gsap.set(headingEls, { opacity: 0, y: 28, filter: 'blur(20px)' })
       if (ctaEl) gsap.set(ctaEl, { opacity: 0, y: 14, filter: 'blur(6px)' })
 
       const tl = gsap.timeline({ paused: true })
@@ -446,8 +473,8 @@ export const Contact = () => {
           opacity: 1,
           y: 0,
           filter: 'blur(0px)',
-          duration: 0.78,
-          stagger: 0.12,
+          duration: 1.0,
+          stagger: 0.18,
           ease: 'power2.out',
         })
       }
@@ -458,7 +485,7 @@ export const Contact = () => {
             opacity: 1,
             y: 0,
             filter: 'blur(0px)',
-            duration: 0.52,
+            duration: 0.55,
             ease: 'power2.out',
           },
           '<+0.25'
@@ -467,7 +494,7 @@ export const Contact = () => {
 
       const st = ScrollTrigger.create({
         trigger: el,
-        start: 'top 80%',
+        start: 'top 82%',
         onEnter: () => tl.play(),
         onLeaveBack: () => tl.reverse(),
       })
@@ -475,8 +502,23 @@ export const Contact = () => {
       return () => {
         st.kill()
         tl.kill()
-        gsap.set([...headingEls, ctaEl].filter(Boolean), { clearProps: 'opacity,transform,filter' })
+        shiftTweens.forEach((tw) => {
+          tw.scrollTrigger?.kill()
+          tw.kill()
+        })
+        gsap.set([...shiftLines, ...headingEls, ctaEl].filter(Boolean), {
+          clearProps: 'opacity,transform,filter',
+        })
       }
+    })
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(el.querySelectorAll('[data-contact-shift], [data-contact-line], [data-contact-cta]'), {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        filter: 'blur(0px)',
+      })
     })
 
     return () => mm.revert()
@@ -701,7 +743,7 @@ export const Contact = () => {
           contactMeta?.localTailPt
             ? {
                 left: `${contactMeta.localTailPt.x.toFixed(2)}px`,
-                top: `${(contactMeta.localTailPt.y + 22).toFixed(2)}px`,
+                top: `${(contactMeta.localTailPt.y + 24).toFixed(2)}px`,
               }
             : undefined
         }
@@ -717,12 +759,13 @@ export const Contact = () => {
         <div className="pointer-events-none max-w-[calc(940*var(--u))] text-left">
           <h2 className="font-sans font-bold tracking-[-0.03em] leading-[0.89] text-black uppercase max-[879px]:text-[clamp(2.9rem,12.5vw,5.25rem)] min-[880px]:text-[calc(124*var(--s))]">
             {HEADING_LINES.map(({ text, accent }) => (
-              <span
-                key={text}
-                data-contact-line
-                className={`block ${accent ? 'text-signal' : 'text-black'}`}
-              >
-                {text}
+              <span key={text} data-contact-shift className="block will-change-transform">
+                <span
+                  data-contact-line
+                  className={`block ${accent ? 'text-signal' : 'text-black'}`}
+                >
+                  {text}
+                </span>
               </span>
             ))}
           </h2>

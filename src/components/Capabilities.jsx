@@ -57,7 +57,7 @@ const timelines = [
     label: 'AI & CREATIVE TECH',
     lineY: 89,
     markerY: 89,
-    labelY: 88.5,
+    labelY: 62,
     labelWidth: 229,
     height: 225,
     lineX: 121,
@@ -110,15 +110,15 @@ function TimelineRow({ timeline }) {
       className="relative max-[879px]:pl-8 max-[879px]:min-[600px]:pl-5 min-[880px]:pb-[var(--row-pb)]"
       style={{
         '--row-pb': desktopV(rowBottomPad),
-        '--label-offset': desktop(labelOffsetFromLine),
-        '--label-w': desktop(labelWidth),
+        '--label-offset': desktopV(labelOffsetFromLine),
+        '--label-w': desktopV(labelWidth),
         '--line-x': desktop(timeline.lineX),
       }}
     >
       <div className="relative">
         <h2
           data-capability-label
-          className={`mb-3 font-mono text-xs font-medium tracking-[0.14em] text-black/65 min-[600px]:text-[13px] min-[880px]:pointer-events-none min-[880px]:absolute min-[880px]:bottom-[calc(11px+var(--label-offset))] min-[880px]:left-[calc(104*var(--u))] min-[880px]:m-0 min-[880px]:h-[calc(32*var(--u))] min-[880px]:w-[var(--label-w)] min-[880px]:-translate-x-1/2 min-[880px]:translate-y-1/2 min-[880px]:-rotate-90 min-[880px]:font-sans min-[880px]:text-[max(1rem,calc(24*var(--u)))] min-[880px]:leading-[1.05] min-[880px]:font-semibold min-[880px]:tracking-[-0.03em] min-[880px]:text-black ${
+          className={`mb-3 font-mono text-xs font-medium tracking-[0.14em] text-black/65 min-[600px]:text-[13px] min-[880px]:pointer-events-none min-[880px]:absolute min-[880px]:bottom-[calc(11px+var(--label-offset))] min-[880px]:left-[calc(104*var(--u))] min-[880px]:m-0 min-[880px]:h-[calc(32*var(--v))] min-[880px]:w-[var(--label-w)] min-[880px]:-translate-x-1/2 min-[880px]:translate-y-1/2 min-[880px]:-rotate-90 min-[880px]:font-sans min-[880px]:text-[max(0.95rem,calc(24*var(--v)))] min-[880px]:leading-[1.05] min-[880px]:font-semibold min-[880px]:tracking-[-0.03em] min-[880px]:text-black ${
             timeline.labelAlign === 'center' ? 'min-[880px]:text-center' : ''
           }`}
         >

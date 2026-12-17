@@ -1201,7 +1201,7 @@ export function buildMorphedContactPath({
 
 function buildCleanedKnotAnchors(rawSegs) {
   const out = []
-  const loopSegs = rawSegs.slice(11, 86)
+  const loopSegs = rawSegs.slice(11, 156)
   for (let i = 0; i < loopSegs.length; i += 1) {
     const pt = loopSegs[i].end
     if (out.length === 0) {
@@ -1259,9 +1259,9 @@ export function buildContactSegment({
     ]
     const loopPts = CONTACT_CLEAN_LOOP_ANCHORS.map((p) => ({ x: mapX(p.x), y: mapY(p.y) }))
     const tailPts = [
-      { x: mapX(744), y: mapY(618) },
-      { x: mapX(750), y: mapY(666) },
-      { x: mapX(754), y: mapY(708) },
+      { x: mapX(746), y: mapY(662) },
+      { x: mapX(754), y: mapY(684) },
+      { x: mapX(762), y: mapY(704) },
     ]
     allPts = [...entryPts, ...loopPts, ...tailPts]
 
@@ -1311,9 +1311,9 @@ export function buildContactSegment({
       { x: mapX(740), y: mapY(196) },
     ]
     const tailPts = [
-      { x: mapX(744), y: mapY(618) },
-      { x: mapX(750), y: mapY(666) },
-      { x: mapX(754), y: mapY(708) },
+      { x: mapX(746), y: mapY(662) },
+      { x: mapX(754), y: mapY(684) },
+      { x: mapX(762), y: mapY(704) },
     ]
     allPts = [...entryPts, ...loopPts, ...tailPts]
 

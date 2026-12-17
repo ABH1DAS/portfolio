@@ -862,3 +862,505 @@ export function buildAboutSegment({
     bottomY: endY - 2,
   }
 }
+
+const CONTACT_RAW_KNOT_PATH =
+  'M1.00006 1' +
+  'C3.5721 43.3147 9.7388 55.6946 17.5014 64.2396' +
+  'C24.2798 71.7013 39.6736 76.8907 49.5124 82.0657' +
+  'C55.4432 85.1852 68.5548 92.3694 89.4178 100.876' +
+  'C110.237 109.364 130.547 112.032 146.274 114.348' +
+  'C167.115 117.418 191.393 120.817 220.816 121.847' +
+  'C231.838 122.233 234.901 122.877 269.972 123.141' +
+  'C305.043 123.404 372.024 123.404 409.598 123.916' +
+  'C453.33 124.511 467.298 127.014 481.731 128.3' +
+  'C494.199 129.411 512.185 132.174 531.545 133.979' +
+  'C548.652 135.574 570.072 141.471 584.814 145.336' +
+  'C605.524 150.767 617.639 157.987 626.656 160.831' +
+  'C650.358 168.303 668.677 179.648 693.746 195.127' +
+  'C726.528 215.367 743.142 229.757 751.919 239.828' +
+  'C763.632 253.267 770.536 271.591 773.89 279.609' +
+  'C776.799 286.562 779.832 293.81 782.156 301.557' +
+  'C786.391 315.671 792.228 336.14 795.326 351.611' +
+  'C797.95 364.709 796.365 375.929 797.139 390.036' +
+  'C798.782 419.951 795.357 446.133 791.492 457.483' +
+  'C789.866 462.256 788.137 464.742 784.79 466.826' +
+  'C776.98 471.689 764.927 472.024 754.608 471.257' +
+  'C735.335 469.825 716.399 436.976 709.101 428.408' +
+  'C706.265 425.078 705.987 414.262 706.498 400.588' +
+  'C707.054 385.73 721.45 376.518 729.197 369.53' +
+  'C736.704 362.759 744.164 358.947 754.484 356.081' +
+  'C764.37 353.335 779.755 358.374 796.504 363.782' +
+  'C812.04 368.797 822.674 375.418 828.608 381.081' +
+  'C834.027 386.252 833.039 410.373 832.528 441.849' +
+  'C831.993 474.797 813.95 493.685 808.791 501.176' +
+  'C802.119 510.863 792.785 511.782 783.497 513.595' +
+  'C773.318 515.581 764.896 510.76 752.26 504.849' +
+  'C737.272 497.837 721.512 479.306 710.17 462.294' +
+  'C701.119 448.716 695.683 432.328 691.81 416.369' +
+  'C687.311 397.835 691.004 382.204 693.824 369.863' +
+  'C698.18 350.801 707.505 335.721 712.665 327.471' +
+  'C716.346 321.584 725.014 307.383 739.199 288.805' +
+  'C754.241 269.105 773.077 263.906 786.766 263.108' +
+  'C794.624 262.65 804.561 276.704 814.927 297.102' +
+  'C823.566 314.104 824.765 335.582 826.315 354.64' +
+  'C827.943 374.661 826.33 389.347 822.999 403.726' +
+  'C816.723 430.814 806.219 453.88 800.029 464.719' +
+  'C794.55 474.312 787.61 476.146 783.233 477.439' +
+  'C778.54 478.827 766.507 472.582 746.682 461.015' +
+  'C721.758 446.474 706.049 422.536 695.985 407.824' +
+  'C686.759 394.337 678.128 382.189 667.809 358.769' +
+  'C661.403 344.231 661.054 322.381 662.332 299.426' +
+  'C663.208 283.692 670.846 274.767 679.569 262.186' +
+  'C696.328 238.014 710.62 222.583 713.966 218.98' +
+  'C718.066 214.568 723.511 208.142 730.212 202.208' +
+  'C735.159 197.827 741.593 197.777 746.752 198.543' +
+  'C755.643 199.865 759.659 227.061 764.338 258.072' +
+  'C767.71 280.424 763.331 304.067 758.195 328.253' +
+  'C751.407 360.215 740.616 383.134 735.976 392.934' +
+  'C730.005 405.542 721.512 413.115 711.193 420.095' +
+  'C707.058 422.892 700.858 422.443 694.413 421.931' +
+  'C684.948 421.181 667.917 403.447 641.36 381.546' +
+  'C619.387 363.424 608.42 343.5 600.936 330.345' +
+  'C592.953 316.313 592.352 283.769 597.504 264.688' +
+  'C598.693 260.284 604.221 258.219 609.109 255.384' +
+  'C623.463 247.059 647.016 255.074 669.754 267.965' +
+  'C674.668 270.751 677.013 273.14 688.3 285.443' +
+  'C699.588 297.745 719.529 320.243 732.102 336.434' +
+  'C744.676 352.626 749.278 361.829 753.949 373.984' +
+  'C758.621 386.14 763.222 400.968 768.661 423.946' +
+  'C774.099 446.923 780.235 477.602 783.396 494.429' +
+  'C787.887 518.336 788.106 531.351 786.317 541.678' +
+  'C783.096 560.261 742.212 545.374 727.469 540.478' +
+  'C717.263 537.088 698.364 524.271 682.784 510.287' +
+  'C674.142 502.53 666.26 480.918 660.558 465.121' +
+  'C658.483 459.374 656.963 449.496 655.654 435.287' +
+  'C654.345 421.079 653.833 402.672 655.104 385.264' +
+  'C656.374 367.857 659.442 352.006 664.602 334.637' +
+  'C675.376 298.366 686.851 276.828 692.515 269.368' +
+  'C707.39 249.771 719.374 238.092 744.598 230.082' +
+  'C753.08 227.389 763.625 228.765 779.886 234.645' +
+  'C796.148 240.525 818.134 252.285 836.107 264.479' +
+  'C854.08 276.673 867.374 288.944 876.013 297.823' +
+  'C888.965 311.136 897.03 332.421 906.311 365.633' +
+  'C911.251 383.308 913.547 403.447 915.128 429.57' +
+  'C916.708 455.693 916.708 487.394 916.452 505.515' +
+  'C916.146 527.226 909.534 544.196 899.479 566.64' +
+  'C893.074 580.933 883.705 590.756 874.68 600.045' +
+  'C868.897 605.997 854.328 608.358 835.495 610.682' +
+  'C824.388 612.053 808.373 609.938 787.479 606.591' +
+  'C773.876 604.413 763.377 595.002 752.036 583.156' +
+  'C741.057 571.69 735.968 557.816 730.049 542.647' +
+  'C726.371 533.22 722.597 519.808 719.211 505.546' +
+  'C715.826 491.283 713.269 476.455 711.696 459.613' +
+  'C708.413 424.455 711.131 398.241 714.741 386.628' +
+  'C716.678 380.398 719.916 377.525 723.007 374.945' +
+  'C725.664 372.727 730.235 372.35 735.643 371.575' +
+  'C753.144 369.068 783.83 393.933 795.319 411.023' +
+  'C801.844 420.729 799.463 446.505 799.727 482.87' +
+  'C799.905 507.507 795.357 525.65 791.747 540.098' +
+  'C789.637 548.544 785.55 554.624 780.398 560.814' +
+  'C776.168 565.896 765.965 566.539 750.525 565.005' +
+  'C730.558 563.021 705.615 551.107 681.111 540.02' +
+  'C664.742 532.615 657.459 526.781 653.337 523.697' +
+  'C648.069 519.756 639.439 505.693 622.705 482.026' +
+  'C613.1 468.44 603.415 450.177 597.124 437.123' +
+  'C587.427 417.001 586.681 399.294 586.937 384.327' +
+  'C587.071 376.481 589.765 372.365 593.111 368.244' +
+  'C602.228 357.017 618.661 349.651 639.005 344.212' +
+  'C653.679 340.29 665.671 343.933 679.267 347.52' +
+  'C689.873 350.318 707.691 356.22 723.046 362.441' +
+  'C738.401 368.662 750.672 375.309 763.129 383.335' +
+  'C775.587 391.361 787.858 400.565 802.105 417.577' +
+  'C816.352 434.59 832.203 459.133 840.624 473.054' +
+  'C850.325 489.092 851.617 496.257 854.452 504.5' +
+  'C857.238 512.599 858.853 534.853 860.146 565.803' +
+  'C861.012 586.51 855.8 599.541 849.61 608.056' +
+  'C845.821 613.268 841.329 615.082 836.177 615.857' +
+  'C831.076 616.624 822.767 613.564 806.32 603.299' +
+  'C795.048 596.264 779.646 582.808 769.691 573.922' +
+  'C759.736 565.036 756.157 560.434 747.666 543.491' +
+  'C739.175 526.548 725.881 497.404 715.709 469.863' +
+  'C705.537 442.322 698.89 417.268 694.955 391.834' +
+  'C691.019 366.4 689.997 341.346 689.981 322.303' +
+  'C689.966 303.261 690.988 290.99 694.327 271.885' +
+  'C697.666 252.781 703.291 227.216 706.444 206.887' +
+  'C711.784 172.46 710.124 154.424 708.071 148.497' +
+  'C702.247 131.686 674.022 129.617 664.733 127.293' +
+  'C661.097 126.383 659.535 126.503 656.7 130.594' +
+  'C653.864 134.684 649.774 142.865 642.298 163.953' +
+  'C634.822 185.04 624.084 218.787 618.553 242.818' +
+  'C606.71 294.268 615.594 303.602 621.768 313.17' +
+  'C633 330.575 653.275 333.087 679.399 343.577' +
+  'C702.711 352.938 745.404 372.985 769.319 384.528' +
+  'C797.36 398.062 802.035 404.345 806.916 411.79' +
+  'C815.927 425.536 822.689 439.951 827.066 454.601' +
+  'C829.877 464.008 831.955 477.943 833.272 492.724' +
+  'C835.947 522.755 833.055 542.228 829.708 548.674' +
+  'C823.811 560.031 806.265 563.936 787.409 565.764' +
+  'C775.82 566.888 766.957 562.417 757.714 556.01' +
+  'C738.766 542.876 727.183 527.323 723.061 519.599' +
+  'C718.51 511.069 715.299 494.351 712.975 473.976' +
+  'C710.241 450.011 721.946 428.237 739.222 408.823' +
+  'C758.337 387.343 786.96 383.738 802.516 382.413' +
+  'C810.242 381.755 826.718 391.377 847.356 405.298' +
+  'C868.97 419.878 869.699 435.303 872.542 452.556' +
+  'C876.166 474.549 870.752 493.158 867.925 502.935' +
+  'C864.156 515.966 859.395 524.689 856.304 527.524' +
+  'C854.808 528.896 853.213 529.848 820.21 513.502' +
+  'C787.207 497.156 722.783 463.409 687.037 445.002' +
+  'C646.416 424.084 638.355 421.931 633.714 421.157' +
+  'C625.963 419.863 611.565 434.745 597.566 452.083' +
+  'C587.866 464.096 598.023 487.983 608.582 506.809' +
+  'C617.792 523.228 625.386 526.75 636.728 530.375' +
+  'C654.268 535.982 673.387 515.439 683.474 508.219' +
+  'C703.862 493.624 711.1 486 725.54 483.389' +
+  'C761.226 476.937 791.189 493.189 794.025 495.506' +
+  'C804.279 503.883 807.722 525.696 808.504 534.481' +
+  'C810.197 553.492 808.775 576.331 806.203 580.453' +
+  'C804.832 582.65 802.609 584.574 799.254 585.628' +
+  'C780.287 591.585 755.661 580.484 741.461 581.251' +
+  'C736.413 581.523 735.953 583.551 735.434 585.364' +
+  'C730.676 601.981 735.922 628.485 738.517 634.69' +
+  'C741.041 640.725 742.646 647.078 744.97 653.283' +
+  'C746.768 656.374 749.355 659.489 752.446 662.324' +
+  'C754.003 663.626 755.537 664.648 760.216 667.251'
+
+function parseCubicSegments(pathStr) {
+  const mMatch = pathStr.match(/M\s*([-\d.]+)\s+([-\d.]+)/i)
+  const startPt = mMatch
+    ? { x: Number(mMatch[1]), y: Number(mMatch[2]) }
+    : { x: 0, y: 0 }
+  const segs = []
+  pathStr.replace(/C([^MC]*)/gi, (_, rawArgs) => {
+    const n = rawArgs.trim().split(/[\s,]+/).map(Number)
+    if (n.length >= 6) {
+      segs.push({
+        cp1: { x: n[0], y: n[1] },
+        cp2: { x: n[2], y: n[3] },
+        end: { x: n[4], y: n[5] },
+      })
+    }
+    return ''
+  })
+  return { startPt, segs }
+}
+
+function serializeCubics(segs) {
+  return segs
+    .map(
+      (s) =>
+        `C${fmt(s.cp1.x)} ${fmt(s.cp1.y)} ${fmt(s.cp2.x)} ${fmt(s.cp2.y)} ${fmt(s.end.x)} ${fmt(s.end.y)}`
+    )
+    .join('')
+}
+
+function lerpPt(a, b, t) {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+}
+
+function splitCubicAt(p0, cp1, cp2, p3, t) {
+  const q0 = lerpPt(p0, cp1, t)
+  const q1 = lerpPt(cp1, cp2, t)
+  const q2 = lerpPt(cp2, p3, t)
+  const r0 = lerpPt(q0, q1, t)
+  const r1 = lerpPt(q1, q2, t)
+  const s = lerpPt(r0, r1, t)
+  return [
+    { cp1: q0, cp2: r0, end: s },
+    { start: s, cp1: r1, cp2: q2, end: p3 },
+  ]
+}
+
+/**
+ * Splits a single target cubic curve into N contiguous sub-cubics matching
+ * proportional arc-length weights so morphing from a tangled N-segment knot
+ * collapses cleanly onto a single smooth S-curve.
+ */
+export function buildUntangledCubics(p0, cp1, cp2, p3, weights) {
+  const n = weights.length
+  if (n === 0) return []
+  const totalW = weights.reduce((acc, w) => acc + w, 0) || n
+  let acc = 0
+  let curStart = p0
+  let curCp1 = cp1
+  let curCp2 = cp2
+  const out = []
+
+  for (let i = 0; i < n - 1; i += 1) {
+    const step = weights[i]
+    const remaining = totalW - acc
+    const localT = Math.min(0.999, Math.max(0.001, step / Math.max(1e-6, remaining)))
+    const [left, right] = splitCubicAt(curStart, curCp1, curCp2, p3, localT)
+    out.push(left)
+    acc += step
+    curStart = right.start
+    curCp1 = right.cp1
+    curCp2 = right.cp2
+  }
+  out.push({ cp1: curCp1, cp2: curCp2, end: p3 })
+  return out
+}
+
+const CONTACT_PARSED_RAW = parseCubicSegments(CONTACT_RAW_KNOT_PATH)
+
+/**
+ * Computes per-handle tail flexibility weights covering only the trailing ~3cm
+ * (~115px) of the loose thread end so dragging/waving keeps upper circles still.
+ */
+function computeTailFlexWeights(startPt, segs, maxFlexPx) {
+  const n = segs.length
+  const segLens = []
+  let totalLen = 0
+  let prev = startPt
+  for (let i = 0; i < n; i += 1) {
+    const curr = segs[i].end
+    const d = Math.max(2, Math.hypot(curr.x - prev.x, curr.y - prev.y))
+    segLens.push(d)
+    totalLen += d
+    prev = curr
+  }
+
+  const smoothstep = (v) => v * v * (3 - 2 * v)
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+  const flexSpan = Math.min(maxFlexPx, totalLen * 0.16)
+
+  const weights = []
+  let acc = 0
+  for (let i = 0; i < n; i += 1) {
+    const len = segLens[i]
+    const s1 = clamp01(1 - (totalLen - (acc + len * 0.25)) / flexSpan)
+    const s2 = clamp01(1 - (totalLen - (acc + len * 0.72)) / flexSpan)
+    const sEnd = clamp01(1 - (totalLen - (acc + len)) / flexSpan)
+    weights.push({
+      w1: smoothstep(s1),
+      w2: smoothstep(s2),
+      wEnd: smoothstep(sEnd),
+    })
+    acc += len
+  }
+
+  return { segLens, weights }
+}
+
+/**
+ * Morphs the tangled Contact knot smoothly into its single hanging S-curve
+ * while restricting interactive pull + ambient wave strictly to the last ~3cm tail.
+ */
+export function buildMorphedContactPath({
+  startPt,
+  tangledSegs,
+  untangledSegs,
+  tailWeights,
+  untangleT,
+  pullDx = 0,
+  pullDy = 0,
+  waveDx = 0,
+  waveDy = 0,
+}) {
+  const n = tangledSegs.length
+  if (n === 0 || untangledSegs.length !== n) return { d: '', handlePt: startPt }
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+  const smoothstep = (v) => v * v * (3 - 2 * v)
+  const t = clamp01(untangleT)
+
+  const spread = 0.24
+  let d = `M${fmt(startPt.x)} ${fmt(startPt.y)}`
+  let lastEnd = startPt
+
+  for (let i = 0; i < n; i += 1) {
+    const tang = tangledSegs[i]
+    const unt = untangledSegs[i]
+    const tw = tailWeights[i] ?? { w1: 0, w2: 0, wEnd: 0 }
+
+    const fracCurr = (i + 1) / n
+    const fracPrev = i / n
+    const tOut = smoothstep(clamp01(t * (1 + spread) - (1 - fracPrev) * spread))
+    const tIn = smoothstep(clamp01(t * (1 + spread) - (1 - fracCurr) * spread))
+
+    const cp1 = lerpPt(tang.cp1, unt.cp1, tOut)
+    const cp2 = lerpPt(tang.cp2, unt.cp2, tIn)
+    const end = lerpPt(tang.end, unt.end, tIn)
+
+    // Only the trailing ~3cm tail moves with pull & ambient wave while loops stay anchored.
+    const dxTail = pullDx + waveDx
+    const dyTail = pullDy + waveDy
+    cp1.x += dxTail * tw.w1
+    cp1.y += dyTail * tw.w1
+    cp2.x += dxTail * tw.w2
+    cp2.y += dyTail * tw.w2
+    end.x += dxTail * tw.wEnd
+    end.y += dyTail * tw.wEnd
+
+    d += `C${fmt(cp1.x)} ${fmt(cp1.y)} ${fmt(cp2.x)} ${fmt(cp2.y)} ${fmt(end.x)} ${fmt(end.y)}`
+    lastEnd = end
+  }
+
+  return { d, handlePt: lastEnd }
+}
+
+function buildCleanedKnotAnchors(rawSegs) {
+  const out = []
+  const loopSegs = rawSegs.slice(11, 86)
+  for (let i = 0; i < loopSegs.length; i += 1) {
+    const pt = loopSegs[i].end
+    if (out.length === 0) {
+      out.push({ x: pt.x, y: pt.y })
+      continue
+    }
+    const prev = out[out.length - 1]
+    const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y)
+    // Merge tight pinch/corner pairs (< 25px) into their smooth midpoint
+    if (dist < 25) {
+      out[out.length - 1] = { x: (prev.x + pt.x) * 0.5, y: (prev.y + pt.y) * 0.5 }
+    } else {
+      out.push({ x: pt.x, y: pt.y })
+    }
+  }
+  return out
+}
+
+const CONTACT_CLEAN_LOOP_ANCHORS = buildCleanedKnotAnchors(CONTACT_PARSED_RAW.segs)
+
+/**
+ * Builds the continuous ScrollThread path segment + interactive morph data
+ * for the Contact section (`#contact`), using a unified Catmull-Rom spline
+ * so entry, loops, and the exposed bottom tail have silky G1 continuity.
+ */
+export function buildContactSegment({
+  seamX,
+  seamY,
+  topY,
+  width,
+  height,
+  stageRect,
+  parentLeft,
+  parentTop,
+  isDesktop,
+}) {
+  const entryY = seamY ?? topY - 2
+  const startPt = { x: seamX, y: entryY }
+
+  let allPts
+  let untangleControl
+  let flexSpanPx
+
+  if (isDesktop) {
+    const scale = Math.min((width - seamX - 24) / 924, Math.max(380, height - 110) / 720)
+    const mapX = (x) => seamX + (x - 1) * scale
+    const mapY = (y) => entryY + (y - 1) * scale
+
+    const entryPts = [
+      startPt,
+      { x: mapX(58), y: mapY(84) },
+      { x: mapX(190), y: mapY(118) },
+      { x: mapX(405), y: mapY(125) },
+      { x: mapX(585), y: mapY(146) },
+    ]
+    const loopPts = CONTACT_CLEAN_LOOP_ANCHORS.map((p) => ({ x: mapX(p.x), y: mapY(p.y) }))
+    const tailPts = [
+      { x: mapX(744), y: mapY(618) },
+      { x: mapX(750), y: mapY(666) },
+      { x: mapX(754), y: mapY(708) },
+    ]
+    allPts = [...entryPts, ...loopPts, ...tailPts]
+
+    const tailPt = allPts[allPts.length - 1]
+    flexSpanPx = Math.max(96, Math.min(132, 118 * scale))
+    untangleControl = {
+      cp1: { x: seamX + (tailPt.x - seamX) * 0.34, y: entryY + (tailPt.y - entryY) * 0.42 },
+      cp2: { x: tailPt.x + 76 * scale, y: tailPt.y - (tailPt.y - entryY) * 0.34 },
+    }
+  } else {
+    const box = stageRect
+      ? {
+          left: stageRect.left - parentLeft,
+          top: stageRect.top - parentTop,
+          width: stageRect.width,
+          height: stageRect.height,
+        }
+      : {
+          left: 20,
+          top: topY + height * 0.42,
+          width: width - 40,
+          height: Math.max(320, height * 0.52),
+        }
+
+    const fitScale = Math.min((box.width - 32) / 360, Math.max(240, box.height - 64) / 605)
+    const cx = box.left + box.width * 0.5
+    const knotTopY = box.top + 24
+
+    const mapX = (x) => Math.max(16, Math.min(width - 16, cx + (x - 752) * fitScale))
+    const mapY = (y) => knotTopY + (y - 126) * fitScale
+
+    const gutterX = width - 20
+    const yTopCurve = Math.min(topY + 84, box.top - 96)
+    const yMidCurve = Math.max(yTopCurve + 52, (yTopCurve + (box.top - 8)) * 0.5)
+    const yLowCurve = Math.max(yMidCurve + 44, box.top - 6)
+
+    // Skip first 2 upper-left loop anchors so the right-gutter curve flows directly downward into loop peak
+    const loopPts = CONTACT_CLEAN_LOOP_ANCHORS.slice(2).map((p) => ({
+      x: mapX(p.x),
+      y: mapY(p.y),
+    }))
+    const entryPts = [
+      startPt,
+      { x: seamX + (gutterX - seamX) * 0.7, y: entryY + (yTopCurve - entryY) * 0.75 },
+      { x: gutterX, y: yMidCurve },
+      { x: gutterX - 8, y: yLowCurve },
+      { x: mapX(740), y: mapY(196) },
+    ]
+    const tailPts = [
+      { x: mapX(744), y: mapY(618) },
+      { x: mapX(750), y: mapY(666) },
+      { x: mapX(754), y: mapY(708) },
+    ]
+    allPts = [...entryPts, ...loopPts, ...tailPts]
+
+    const tailPt = allPts[allPts.length - 1]
+    flexSpanPx = Math.max(68, Math.min(108, 118 * fitScale))
+    untangleControl = {
+      cp1: { x: seamX + (tailPt.x - seamX) * 0.28, y: entryY + (tailPt.y - entryY) * 0.46 },
+      cp2: { x: tailPt.x + 46 * fitScale, y: tailPt.y - (tailPt.y - entryY) * 0.32 },
+    }
+  }
+
+  const smoothCmds = catmullRomSegments(allPts, true, true)
+  const tangledSegs = parseCubicSegments(`M${fmt(startPt.x)} ${fmt(startPt.y)}${smoothCmds}`).segs
+
+  const tailPt = tangledSegs[tangledSegs.length - 1]?.end ?? startPt
+  const toLocalPt = (pt) => ({ x: pt.x, y: pt.y - topY })
+  const localStartPt = toLocalPt(startPt)
+  const localTailPt = toLocalPt(tailPt)
+  const localSegs = tangledSegs.map((s) => ({
+    cp1: toLocalPt(s.cp1),
+    cp2: toLocalPt(s.cp2),
+    end: toLocalPt(s.end),
+  }))
+
+  const { segLens, weights: tailWeights } = computeTailFlexWeights(
+    localStartPt,
+    localSegs,
+    flexSpanPx
+  )
+  const untangledLocalSegs = buildUntangledCubics(
+    localStartPt,
+    toLocalPt(untangleControl.cp1),
+    toLocalPt(untangleControl.cp2),
+    localTailPt,
+    segLens
+  )
+
+  return {
+    cmds: serializeCubics(tangledSegs),
+    bottomX: tailPt.x,
+    bottomY: tailPt.y,
+    contactMeta: {
+      localStartPt,
+      localTailPt,
+      localSegs,
+      untangledLocalSegs,
+      tailWeights,
+    },
+  }
+}

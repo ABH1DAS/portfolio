@@ -5,6 +5,7 @@ import {
   buildAboutSegment,
   buildAquaPulseSegment,
   buildCapabilitiesSegment,
+  buildContactSegment,
   buildIdeaSegment,
   buildProjectsSegment,
   buildZivanSegment,
@@ -31,7 +32,18 @@ export const ScrollThread = () => {
   const glowGroupRef = useRef(null)
   const glowMaskCircleRef = useRef(null)
   const tipRef = useRef(null)
+  const contactUntanglingRef = useRef(false)
+  const latestEmitRef = useRef(null)
   const [threadState, setThreadState] = useState(null)
+
+  useEffect(() => {
+    const handleUntangleToggle = (event) => {
+      contactUntanglingRef.current = Boolean(event.detail?.active)
+      latestEmitRef.current?.()
+    }
+    window.addEventListener('scrollthread:contact-untangle', handleUntangleToggle)
+    return () => window.removeEventListener('scrollthread:contact-untangle', handleUntangleToggle)
+  }, [])
 
   useEffect(() => {
     const updatePath = () => {
@@ -46,6 +58,7 @@ export const ScrollThread = () => {
       const aquaEl = document.getElementById('aquapulse')
       const zivanEl = document.getElementById('zivan')
       const aboutEl = document.getElementById('about')
+      const contactEl = document.getElementById('contact')
 
       if (!parent || !heroSvg || !heroThread || !capEl || !capCanvas) return
 
@@ -88,6 +101,7 @@ export const ScrollThread = () => {
       const aquaRect = aquaEl?.getBoundingClientRect() ?? null
       const zivanRect = zivanEl?.getBoundingClientRect() ?? null
       const aboutRect = aboutEl?.getBoundingClientRect() ?? null
+      const contactRect = contactEl?.getBoundingClientRect() ?? null
 
       let xLeft
       let xRight
@@ -274,6 +288,8 @@ export const ScrollThread = () => {
         }
       }
 
+      let seamY = null
+      let aboutEndLen = zivanEndLen
       if (aboutEl && aboutRect && aboutRect.width > 0 && aboutRect.height > 0) {
         const stageEl = aboutEl.querySelector('[data-about-fingerprint]')
         const aboutSeg = buildAboutSegment({
@@ -288,6 +304,28 @@ export const ScrollThread = () => {
         })
 
         combinedD += aboutSeg.cmds
+        seamX = aboutSeg.bottomX
+        seamY = aboutSeg.bottomY
+        aboutEndLen = measurePathLength(combinedD)
+      }
+
+      let contactMeta = null
+      if (contactEl && contactRect && contactRect.width > 0 && contactRect.height > 0) {
+        const stageEl = contactEl.querySelector('[data-contact-thread-stage]')
+        const contactSeg = buildContactSegment({
+          seamX,
+          seamY,
+          topY: contactRect.top - parentRect.top,
+          width: contactRect.width,
+          height: contactRect.height,
+          stageRect: stageEl?.getBoundingClientRect() ?? null,
+          parentLeft: parentRect.left,
+          parentTop: parentRect.top,
+          isDesktop,
+        })
+
+        combinedD += contactSeg.cmds
+        contactMeta = contactSeg.contactMeta
       }
 
       setThreadState({
@@ -297,10 +335,12 @@ export const ScrollThread = () => {
         projEndLen,
         aquaEndLen,
         zivanEndLen,
+        aboutEndLen,
         ideaMeta,
         projMeta,
         aquaMeta,
         zivanMeta,
+        contactMeta,
       })
     }
 
@@ -310,10 +350,12 @@ export const ScrollThread = () => {
     if (wrapperRef.current?.offsetParent) {
       ro.observe(wrapperRef.current.offsetParent)
     }
-    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse', 'zivan', 'about'].forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) ro.observe(el)
-    })
+    ;['hero', 'capabilities', 'idea', 'projects', 'aquapulse', 'zivan', 'about', 'contact'].forEach(
+      (id) => {
+        const el = document.getElementById(id)
+        if (el) ro.observe(el)
+      }
+    )
 
     window.addEventListener('resize', updatePath)
     document.fonts?.ready?.then(updatePath)
@@ -337,6 +379,7 @@ export const ScrollThread = () => {
     const aquaEl = document.getElementById('aquapulse')
     const zivanEl = document.getElementById('zivan')
     const aboutEl = document.getElementById('about')
+    const contactEl = document.getElementById('contact')
 
     if (!pathEl || !heroEl || !capEl || !threadState?.d) return
 
@@ -347,10 +390,12 @@ export const ScrollThread = () => {
       projEndLen,
       aquaEndLen,
       zivanEndLen,
+      aboutEndLen = totalLength,
       ideaMeta,
       projMeta,
       aquaMeta,
       zivanMeta,
+      contactMeta,
       d,
     } = threadState
     const mm = gsap.matchMedia()
@@ -359,27 +404,38 @@ export const ScrollThread = () => {
       const anim = { drawnLen: 0 }
 
       const emitDraw = () => {
-        const drawnLen = Math.max(0, Math.min(totalLength, anim.drawnLen))
-        const offset = Math.max(0, totalLength - drawnLen)
-        const visibleOpacity = drawnLen > 0.5 ? '1' : '0'
-        const edgeFade = Math.min(1, Math.max(0, (drawnLen - 0.5) / 14))
+        const rawDrawnLen = Math.max(0, Math.min(totalLength, anim.drawnLen))
+        const handOffActive = contactUntanglingRef.current && Boolean(contactMeta)
+        const effectiveDrawnLen = handOffActive
+          ? Math.min(rawDrawnLen, aboutEndLen)
+          : rawDrawnLen
+        const offset = Math.max(0, totalLength - effectiveDrawnLen)
+        const visibleOpacity = effectiveDrawnLen > 0.5 ? '1' : '0'
+        const edgeFade = Math.min(1, Math.max(0, (effectiveDrawnLen - 0.5) / 14))
+        const tailEndFade = contactMeta
+          ? Math.min(1, Math.max(0, (totalLength - effectiveDrawnLen) / 28))
+          : 1
+        const tipFade =
+          handOffActive && rawDrawnLen > aboutEndLen - 1 ? 0 : edgeFade * tailEndFade
         const tipPt =
-          edgeFade > 0.01 ? pathEl.getPointAtLength(Math.min(totalLength, drawnLen)) : null
+          tipFade > 0.01
+            ? pathEl.getPointAtLength(Math.min(totalLength, effectiveDrawnLen))
+            : null
 
         pathEl.style.strokeDashoffset = String(offset)
         pathEl.style.opacity = visibleOpacity
 
         if (glowEl && glowGroupEl) {
           if (tipPt) {
-            const trailStart = Math.max(0, drawnLen - 150)
-            const glowLen = drawnLen - trailStart
+            const trailStart = Math.max(0, effectiveDrawnLen - 150)
+            const glowLen = effectiveDrawnLen - trailStart
             glowEl.style.strokeDasharray = `${glowLen.toFixed(2)} ${(totalLength + 200).toFixed(2)}`
             glowEl.style.strokeDashoffset = `${(-trailStart).toFixed(2)}`
             glowMaskCircleEl?.setAttribute(
               'transform',
               `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`
             )
-            glowGroupEl.style.opacity = edgeFade.toFixed(3)
+            glowGroupEl.style.opacity = tipFade.toFixed(3)
           } else {
             glowGroupEl.style.opacity = '0'
           }
@@ -388,7 +444,7 @@ export const ScrollThread = () => {
         if (tipEl) {
           if (tipPt) {
             tipEl.setAttribute('transform', `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)})`)
-            tipEl.style.opacity = edgeFade.toFixed(3)
+            tipEl.style.opacity = tipFade.toFixed(3)
           } else {
             tipEl.style.opacity = '0'
           }
@@ -399,21 +455,25 @@ export const ScrollThread = () => {
             detail: {
               pathEl,
               pathData: d,
-              drawnLen,
+              drawnLen: rawDrawnLen,
               totalLength,
               capEndLen,
               ideaEndLen,
               projEndLen,
               aquaEndLen,
               zivanEndLen,
+              aboutEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
               zivanMeta,
+              contactMeta,
             },
           })
         )
       }
+
+      latestEmitRef.current = emitDraw
 
       gsap.set(pathEl, {
         strokeDasharray: totalLength,
@@ -445,9 +505,14 @@ export const ScrollThread = () => {
       const zivanScrollEnd = zivanEl
         ? zivanEl.getBoundingClientRect().bottom - parentTop - zivanEndAnchor
         : aquaScrollEnd
+      const aboutEndAnchor = contactEl ? vh - bottomOffset : vh
       const aboutScrollEnd = aboutEl
-        ? aboutEl.getBoundingClientRect().bottom - parentTop - vh
+        ? aboutEl.getBoundingClientRect().bottom - parentTop - aboutEndAnchor
         : zivanScrollEnd
+      const contactLead = Math.min(185, Math.round(vh * 0.2))
+      const contactScrollEnd = contactEl
+        ? contactEl.getBoundingClientRect().bottom - parentTop - (vh + contactLead)
+        : aboutScrollEnd
 
       const d1 = Math.max(1, capScrollEnd - heroScrollStart)
       const d2 = Math.max(1, ideaScrollEnd - capScrollEnd)
@@ -455,10 +520,14 @@ export const ScrollThread = () => {
       const d4 = Math.max(1, aquaScrollEnd - projScrollEnd)
       const d5 = Math.max(1, zivanScrollEnd - aquaScrollEnd)
       const d6 = Math.max(1, aboutScrollEnd - zivanScrollEnd)
+      const d7 = Math.max(1, contactScrollEnd - aboutScrollEnd)
 
-      const endTargetEl = aboutEl || zivanEl || aquaEl || projEl || ideaEl || capEl
-      const endTriggerPos =
-        aboutEl || zivanEl || aquaEl || projEl ? 'bottom bottom' : `bottom bottom-=${bottomOffset}`
+      const endTargetEl = contactEl || aboutEl || zivanEl || aquaEl || projEl || ideaEl || capEl
+      const endTriggerPos = contactEl
+        ? `bottom bottom+=${contactLead}`
+        : aboutEl || zivanEl || aquaEl || projEl
+          ? 'bottom bottom'
+          : `bottom bottom-=${bottomOffset}`
 
       const tl = gsap.timeline({
         onUpdate: emitDraw,
@@ -501,7 +570,14 @@ export const ScrollThread = () => {
         })
       }
       if (aboutEl) {
-        tl.to(anim, { drawnLen: totalLength, duration: d6, ease: 'none' })
+        tl.to(anim, {
+          drawnLen: contactEl ? aboutEndLen : totalLength,
+          duration: d6,
+          ease: 'none',
+        })
+      }
+      if (contactEl) {
+        tl.to(anim, { drawnLen: totalLength, duration: d7, ease: 'power1.out' })
       }
 
       ScrollTrigger.refresh()
@@ -509,6 +585,7 @@ export const ScrollThread = () => {
       window.addEventListener('scrollthread:request-draw', emitDraw)
 
       return () => {
+        if (latestEmitRef.current === emitDraw) latestEmitRef.current = null
         window.removeEventListener('scrollthread:request-draw', emitDraw)
         tl.scrollTrigger?.kill()
         tl.kill()
@@ -518,6 +595,12 @@ export const ScrollThread = () => {
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
       const emitFull = () => {
+        const handOffActive = contactUntanglingRef.current && Boolean(contactMeta)
+        gsap.set(pathEl, {
+          strokeDasharray: handOffActive ? `${aboutEndLen} ${totalLength + 200}` : 'none',
+          strokeDashoffset: 0,
+          opacity: 1,
+        })
         window.dispatchEvent(
           new CustomEvent('scrollthread:draw', {
             detail: {
@@ -530,21 +613,24 @@ export const ScrollThread = () => {
               projEndLen,
               aquaEndLen,
               zivanEndLen,
+              aboutEndLen,
               ideaMeta,
               projMeta,
               aquaMeta,
               zivanMeta,
+              contactMeta,
             },
           })
         )
       }
-      gsap.set(pathEl, { strokeDasharray: 'none', strokeDashoffset: 0, opacity: 1 })
+      latestEmitRef.current = emitFull
       if (glowGroupEl) glowGroupEl.style.opacity = '0'
       if (tipEl) tipEl.style.opacity = '0'
       heroEl.classList.add('thread-continued')
       emitFull()
       window.addEventListener('scrollthread:request-draw', emitFull)
       return () => {
+        if (latestEmitRef.current === emitFull) latestEmitRef.current = null
         window.removeEventListener('scrollthread:request-draw', emitFull)
         heroEl.classList.remove('thread-continued')
       }

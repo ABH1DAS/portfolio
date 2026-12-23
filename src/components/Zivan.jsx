@@ -1299,6 +1299,7 @@ export const Zivan = () => {
         >
           <a
             data-zivan-explore
+            data-cursor="view"
             href="https://nexora-zivan-patient.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"

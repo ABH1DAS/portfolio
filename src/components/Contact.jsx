@@ -186,6 +186,7 @@ function ContactModal({ open, onClose }) {
               <div className="mt-10 flex items-center gap-6">
                 <button
                   type="button"
+                  data-cursor="talk"
                   onClick={handleReset}
                   className="cursor-pointer border-b-2 border-canvas pb-1 font-sans text-sm font-bold tracking-[0.03em] text-canvas uppercase transition-colors hover:border-signal hover:text-signal sm:text-base"
                 >
@@ -281,6 +282,7 @@ function ContactModal({ open, onClose }) {
 
                 <button
                   type="submit"
+                  data-cursor="talk"
                   className="group ml-auto inline-flex cursor-pointer items-center gap-2.5 border-b-2 border-canvas pb-1 font-sans text-base font-bold tracking-[0.02em] text-canvas uppercase transition-colors duration-200 hover:border-signal hover:text-signal sm:text-xl"
                 >
                   <span>SEND MESSAGE</span>
@@ -777,6 +779,7 @@ export const Contact = () => {
         <div className="relative -translate-x-1/2 -translate-y-1/2">
           <button
             type="button"
+            data-cursor="talk"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -855,6 +858,7 @@ export const Contact = () => {
           <div data-contact-cta className="shrink-0">
             <button
               type="button"
+              data-cursor="talk"
               onClick={triggerUntangleAndOpen}
               className="group pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 border-b-2 border-signal pb-1.5 font-sans text-xl font-bold tracking-[0.02em] text-black uppercase transition-colors duration-200 hover:border-black min-[600px]:text-2xl min-[880px]:gap-[calc(12*var(--s))] min-[880px]:pb-[calc(6*var(--s))] min-[880px]:text-[clamp(1.25rem,calc(32*var(--s)),2.25rem)]"
             >

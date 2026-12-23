@@ -1227,6 +1227,7 @@ export const AquaPulse = () => {
         >
           <a
             data-aqua-explore
+            data-cursor="view"
             href="https://stpi-flood-alert-system.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"

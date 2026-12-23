@@ -1040,6 +1040,7 @@ export default function Projects() {
 
           <a
             data-proj-explore
+            data-cursor="view"
             href="https://civease-app.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"

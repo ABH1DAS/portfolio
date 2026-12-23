@@ -330,20 +330,27 @@ export const ScrollThread = () => {
         contactMeta = contactSeg.contactMeta
       }
 
-      setThreadState({
-        d: combinedD,
-        capEndLen,
-        ideaEndLen,
-        projEndLen,
-        aquaEndLen,
-        zivanEndLen,
-        aboutEndLen,
-        ideaMeta,
-        projMeta,
-        aquaMeta,
-        zivanMeta,
-        contactMeta,
-      })
+      setThreadState((prev) =>
+        prev &&
+        prev.d === combinedD &&
+        prev.aboutEndLen === aboutEndLen &&
+        prev.capEndLen === capEndLen
+          ? prev
+          : {
+              d: combinedD,
+              capEndLen,
+              ideaEndLen,
+              projEndLen,
+              aquaEndLen,
+              zivanEndLen,
+              aboutEndLen,
+              ideaMeta,
+              projMeta,
+              aquaMeta,
+              zivanMeta,
+              contactMeta,
+            }
+      )
     }
 
     updatePath()
@@ -616,6 +623,9 @@ export const ScrollThread = () => {
       }
 
       ScrollTrigger.refresh()
+      if (tl.scrollTrigger) {
+        tl.progress(tl.scrollTrigger.progress)
+      }
       emitDraw()
       window.addEventListener('scrollthread:request-draw', emitDraw)
 

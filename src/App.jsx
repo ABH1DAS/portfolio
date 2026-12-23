@@ -12,6 +12,7 @@ import Zivan from './components/Zivan';
 import About from './components/About';
 import Contact from './components/Contact';
 import ScrollThread from './components/ScrollThread';
+import CustomCursor from './components/CustomCursor';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -78,6 +79,7 @@ export default function App() {
 
   return (
     <>
+      <CustomCursor />
       <Navbar />
       <div id="smooth-wrapper">
         <main id="smooth-content" className="relative">

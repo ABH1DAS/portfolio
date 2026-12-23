@@ -505,7 +505,7 @@ export const About = () => {
           {/* Skills (directly below Name on all viewports) */}
           <div
             data-about-skills
-            className="mt-9 flex flex-col min-[880px]:mt-[calc(38*var(--s))] min-[880px]:max-w-[calc(575*var(--s))]"
+            className="relative z-20 mt-9 flex flex-col min-[880px]:mt-[calc(38*var(--s))] min-[880px]:max-w-[calc(575*var(--s))]"
           >
             <div
               data-about-skills-header
@@ -525,22 +525,13 @@ export const About = () => {
                 <div
                   key={skill.id}
                   data-about-skill
+                  data-cursor="fill"
                   className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/95 px-4 py-2 font-sans text-sm font-medium text-canvas will-change-transform transition-[transform,translate,scale,border-color,background-color,box-shadow] duration-250 ease-out hover:-translate-y-1 hover:scale-[1.06] hover:border-signal/70 hover:bg-neutral-950 hover:shadow-[0_10px_22px_-10px_rgba(255,29,34,0.45)] min-[880px]:gap-[calc(10*var(--s))] min-[880px]:px-[calc(18*var(--s))] min-[880px]:py-[calc(9*var(--s))] min-[880px]:text-[max(0.85rem,calc(16*var(--s)))]"
                 >
                   <SkillIcon id={skill.id} />
                   <span>{skill.label}</span>
                 </div>
               ))}
-
-              {showMoreSkills &&
-                EXTRA_SKILLS.map((label) => (
-                  <div
-                    key={label}
-                    className="inline-flex items-center rounded-full border border-white/15 bg-black/95 px-4 py-2 font-sans text-sm font-medium text-[#AEAEB2] will-change-transform transition-[transform,translate,scale,border-color,background-color,color,box-shadow] duration-250 ease-out hover:-translate-y-1 hover:scale-[1.06] hover:border-signal/70 hover:bg-neutral-950 hover:text-canvas hover:shadow-[0_10px_22px_-10px_rgba(255,29,34,0.45)] min-[880px]:px-[calc(16*var(--s))] min-[880px]:py-[calc(9*var(--s))] min-[880px]:text-[max(0.85rem,calc(15*var(--s)))]"
-                  >
-                    <span>{label}</span>
-                  </div>
-                ))}
 
               <button
                 type="button"
@@ -552,6 +543,20 @@ export const About = () => {
                 {showMoreSkills ? '− Less' : '+ More'}
               </button>
             </div>
+
+            {showMoreSkills && (
+              <div className="absolute top-full left-0 z-30 mt-2.5 flex w-full flex-wrap gap-2.5 max-[879px]:rounded-2xl max-[879px]:border max-[879px]:border-white/15 max-[879px]:bg-black/95 max-[879px]:p-3 max-[879px]:shadow-[0_18px_40px_rgba(0,0,0,0.9)] min-[880px]:mt-[calc(10*var(--s))] min-[880px]:w-max min-[880px]:max-w-[calc(720*var(--u))] min-[880px]:gap-[calc(10*var(--s))]">
+                {EXTRA_SKILLS.map((label) => (
+                  <div
+                    key={label}
+                    data-cursor="fill"
+                    className="inline-flex items-center rounded-full border border-white/15 bg-black/95 px-4 py-2 font-sans text-sm font-medium text-[#AEAEB2] will-change-transform transition-[transform,translate,scale,border-color,background-color,color,box-shadow] duration-250 ease-out hover:-translate-y-1 hover:scale-[1.06] hover:border-signal/70 hover:bg-neutral-950 hover:text-canvas hover:shadow-[0_10px_22px_-10px_rgba(255,29,34,0.45)] min-[880px]:px-[calc(16*var(--s))] min-[880px]:py-[calc(9*var(--s))] min-[880px]:text-[max(0.85rem,calc(15*var(--s)))]"
+                  >
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

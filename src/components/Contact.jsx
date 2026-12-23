@@ -851,7 +851,7 @@ export const Contact = () => {
           className="pointer-events-none my-4 h-[370px] w-full min-[600px]:h-[460px] min-[880px]:hidden"
         />
 
-        <div className="mt-auto flex items-end justify-between gap-4 pt-4 min-[880px]:absolute min-[880px]:bottom-[6.5vh] min-[880px]:left-[calc(48*var(--u))] min-[880px]:mt-0 min-[880px]:w-[min(calc(920*var(--u)),calc(100%-calc(420*var(--u))))] min-[880px]:pt-0">
+        <div className="mt-auto flex items-end justify-between gap-4 pt-4 min-[880px]:absolute min-[880px]:inset-x-[calc(48*var(--u))] min-[880px]:bottom-[max(1.25rem,2.8vh)] min-[880px]:mt-0 min-[880px]:pt-0">
           <div data-contact-cta className="shrink-0">
             <button
               type="button"
@@ -870,14 +870,14 @@ export const Contact = () => {
             aria-label="Direct social channels"
             className="pointer-events-auto flex flex-col items-end text-right"
           >
-            <ul className="flex flex-col items-end gap-1.5 sm:gap-2">
+            <ul className="flex flex-col items-end gap-1.5">
               {DIRECT_CHANNELS.map(({ label, href, external }) => (
                 <li key={label}>
                   <a
                     href={href}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
-                    className="group inline-flex w-[142px] items-center justify-end gap-2.5 border-b border-black/15 pb-1.5 font-mono text-[11px] font-medium tracking-[0.18em] text-black/85 uppercase transition-colors duration-200 hover:border-signal hover:text-signal sm:w-[164px] sm:pb-2 sm:text-xs"
+                    className="group inline-flex w-[142px] items-center justify-end gap-2.5 border-b border-black/15 pb-1.5 font-mono text-[11px] font-medium tracking-[0.18em] text-black/85 uppercase transition-colors duration-200 hover:border-signal hover:text-signal sm:w-[164px] sm:text-xs"
                   >
                     <span>{label}</span>
                     <ArrowUpRightIcon className="size-3.5 text-black/70 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal" />

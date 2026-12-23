@@ -14,6 +14,12 @@ const HEADING_LINES = [
   { text: 'UNTANGLING?', accent: true },
 ]
 
+const DIRECT_CHANNELS = [
+  { label: 'EMAIL', href: 'mailto:abhijeetdas1423@gmail.com', external: false },
+  { label: 'GITHUB', href: 'https://github.com/ABH1DAS', external: true },
+  { label: 'LINKEDIN', href: 'https://www.linkedin.com/in/abhijeet-das-2a6131303', external: true },
+]
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function ArrowUpRightIcon({ className = 'size-5' }) {
@@ -462,6 +468,7 @@ export const Contact = () => {
       const shiftLines = Array.from(el.querySelectorAll('[data-contact-shift]'))
       const headingEls = Array.from(el.querySelectorAll('[data-contact-line]'))
       const ctaEl = el.querySelector('[data-contact-cta]')
+      const channelsEl = el.querySelector('[data-contact-channels]')
 
       const getShiftAmp = () => {
         const vw = window.innerWidth
@@ -501,6 +508,13 @@ export const Contact = () => {
           ...(mobilePerf ? {} : { filter: 'blur(6px)' }),
         })
       }
+      if (channelsEl) {
+        gsap.set(channelsEl, {
+          opacity: 0,
+          y: 14,
+          ...(mobilePerf ? {} : { filter: 'blur(6px)' }),
+        })
+      }
 
       const tl = gsap.timeline({ paused: true })
       if (headingEls.length) {
@@ -526,6 +540,19 @@ export const Contact = () => {
           '<+0.25'
         )
       }
+      if (channelsEl) {
+        tl.to(
+          channelsEl,
+          {
+            opacity: 1,
+            y: 0,
+            ...(mobilePerf ? {} : { filter: 'blur(0px)' }),
+            duration: 0.55,
+            ease: 'power2.out',
+          },
+          '<+0.08'
+        )
+      }
 
       const st = ScrollTrigger.create({
         trigger: el,
@@ -534,6 +561,8 @@ export const Contact = () => {
         onLeaveBack: () => tl.reverse(),
       })
 
+      if (st.isActive) tl.play(0)
+
       return () => {
         st.kill()
         tl.kill()
@@ -541,19 +570,24 @@ export const Contact = () => {
           tw.scrollTrigger?.kill()
           tw.kill()
         })
-        gsap.set([...shiftLines, ...headingEls, ctaEl].filter(Boolean), {
+        gsap.set([...shiftLines, ...headingEls, ctaEl, channelsEl].filter(Boolean), {
           clearProps: 'opacity,transform,filter',
         })
       }
     })
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
-      gsap.set(el.querySelectorAll('[data-contact-shift], [data-contact-line], [data-contact-cta]'), {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        filter: 'blur(0px)',
-      })
+      gsap.set(
+        el.querySelectorAll(
+          '[data-contact-shift], [data-contact-line], [data-contact-cta], [data-contact-channels]'
+        ),
+        {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          filter: 'blur(0px)',
+        }
+      )
     })
 
     return () => mm.revert()
@@ -813,20 +847,41 @@ export const Contact = () => {
           className="pointer-events-none my-4 h-[370px] w-full min-[600px]:h-[460px] min-[880px]:hidden"
         />
 
-        <div
-          data-contact-cta
-          className="mt-auto flex justify-start pt-4 min-[880px]:absolute min-[880px]:bottom-[6.5vh] min-[880px]:left-[calc(48*var(--u))] min-[880px]:mt-0 min-[880px]:pt-0"
-        >
-          <button
-            type="button"
-            onClick={triggerUntangleAndOpen}
-            className="group pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 border-b-2 border-signal pb-1.5 font-sans text-xl font-bold tracking-[0.02em] text-black uppercase transition-colors duration-200 hover:border-black min-[600px]:text-2xl min-[880px]:gap-[calc(12*var(--s))] min-[880px]:pb-[calc(6*var(--s))] min-[880px]:text-[clamp(1.25rem,calc(32*var(--s)),2.25rem)]"
+        <div className="mt-auto flex items-end justify-between gap-4 pt-4 min-[880px]:absolute min-[880px]:bottom-[6.5vh] min-[880px]:left-[calc(48*var(--u))] min-[880px]:mt-0 min-[880px]:w-[min(calc(920*var(--u)),calc(100%-calc(420*var(--u))))] min-[880px]:pt-0">
+          <div data-contact-cta className="shrink-0">
+            <button
+              type="button"
+              onClick={triggerUntangleAndOpen}
+              className="group pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 border-b-2 border-signal pb-1.5 font-sans text-xl font-bold tracking-[0.02em] text-black uppercase transition-colors duration-200 hover:border-black min-[600px]:text-2xl min-[880px]:gap-[calc(12*var(--s))] min-[880px]:pb-[calc(6*var(--s))] min-[880px]:text-[clamp(1.25rem,calc(32*var(--s)),2.25rem)]"
+            >
+              <span>
+                LET&apos;S TALK<span className="text-signal">.</span>
+              </span>
+              <ArrowUpRightIcon className="size-5 text-black transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 min-[880px]:size-[calc(28*var(--s))]" />
+            </button>
+          </div>
+
+          <nav
+            data-contact-channels
+            aria-label="Direct social channels"
+            className="pointer-events-auto flex flex-col items-end text-right"
           >
-            <span>
-              LET&apos;S TALK<span className="text-signal">.</span>
-            </span>
-            <ArrowUpRightIcon className="size-5 text-black transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 min-[880px]:size-[calc(28*var(--s))]" />
-          </button>
+            <ul className="flex flex-col items-end gap-1.5 sm:gap-2">
+              {DIRECT_CHANNELS.map(({ label, href, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                    className="group inline-flex w-[142px] items-center justify-end gap-2.5 border-b border-black/15 pb-1.5 font-mono text-[11px] font-medium tracking-[0.18em] text-black/85 uppercase transition-colors duration-200 hover:border-signal hover:text-signal sm:w-[164px] sm:pb-2 sm:text-xs"
+                  >
+                    <span>{label}</span>
+                    <ArrowUpRightIcon className="size-3.5 text-black/70 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
 

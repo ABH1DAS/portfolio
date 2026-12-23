@@ -55,7 +55,7 @@ body {
         @apply relative w-full overflow-x-hidden;
     }
 
-   nav {
+    nav.site-navbar {
         @apply fixed top-0 left-0 z-50 w-full h-fit text-white-100;
 
         div {

@@ -36,7 +36,7 @@ export const Navbar = () => {
   });
 
   return (
-    <nav ref={navRef}>
+    <nav ref={navRef} className="site-navbar">
       <div>
         <a href="#hero" className="flex items-center gap-2">
           <p>AD</p>

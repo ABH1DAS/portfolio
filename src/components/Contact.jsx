@@ -558,7 +558,11 @@ export const Contact = () => {
         trigger: el,
         start: 'top 82%',
         onEnter: () => tl.play(),
+        onEnterBack: () => tl.play(),
         onLeaveBack: () => tl.reverse(),
+        onRefresh: (self) => {
+          if (self.isActive && tl.progress() === 0) tl.play()
+        },
       })
 
       if (st.isActive) tl.play(0)
